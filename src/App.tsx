@@ -9,6 +9,10 @@ import Auth from "./pages/Auth";
 import MasterData from "./pages/MasterData";
 import QCM from "./pages/QCM";
 import Tests from "./pages/Tests";
+import TestBuilder from "./pages/TestBuilder";
+import SessionBuilder from "./pages/SessionBuilder";
+import SessionMonitoring from "./pages/SessionMonitoring";
+import SessionArchive from "./pages/SessionArchive";
 import Sessions from "./pages/Sessions";
 import Analytics from "./pages/Analytics";
 import Participants from "./pages/Participants";
@@ -30,6 +34,10 @@ const App = () => (
           <Route path="/master-data" element={<MasterData />} />
           <Route path="/qcm" element={<QCM />} />
           <Route path="/tests" element={<Tests />} />
+          <Route path="/tests/builder" element={<TestBuilder />} />
+          <Route path="/tests/session-builder" element={<SessionBuilder />} />
+          <Route path="/tests/monitoring" element={<SessionMonitoring />} />
+          <Route path="/tests/archive" element={<SessionArchive />} />
           <Route path="/sessions" element={<Sessions />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/participants" element={<Participants />} />

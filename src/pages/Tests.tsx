@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Search, Play, Clock, Users, Calendar, FileText, Settings as SettingsIcon } from "lucide-react";
 
 const Tests = () => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
 
   const tests = [
@@ -38,7 +40,7 @@ const Tests = () => {
                 <p className="text-muted-foreground mt-1">Build, schedule, and monitor test sessions</p>
               </div>
               
-              <Button>
+              <Button onClick={() => navigate("/tests/builder")}>
                 <Plus className="mr-2 h-4 w-4" />
                 Create Test
               </Button>
@@ -140,7 +142,7 @@ const Tests = () => {
                                 <Button variant="outline" size="sm">
                                   <SettingsIcon className="h-4 w-4" />
                                 </Button>
-                                <Button size="sm">
+                                <Button size="sm" onClick={() => navigate("/tests/session-builder")}>
                                   <Play className="h-4 w-4 mr-2" />
                                   Start Session
                                 </Button>
@@ -209,7 +211,9 @@ const Tests = () => {
                               </div>
                               {session.status === "Live" && (
                                 <div className="ml-auto">
-                                  <Button size="sm">Monitor Session</Button>
+                                  <Button size="sm" onClick={() => navigate("/tests/monitoring")}>
+                                    Monitor Session
+                                  </Button>
                                 </div>
                               )}
                             </div>
@@ -230,7 +234,7 @@ const Tests = () => {
                         <CardTitle>Session Calendar</CardTitle>
                         <CardDescription>Plan and schedule test sessions</CardDescription>
                       </div>
-                      <Button>
+                      <Button onClick={() => navigate("/tests/session-builder")}>
                         <Plus className="mr-2 h-4 w-4" />
                         Schedule Session
                       </Button>
@@ -258,7 +262,10 @@ const Tests = () => {
                     <div className="text-center py-12">
                       <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                       <h3 className="text-lg font-medium mb-2">No archived tests</h3>
-                      <p className="text-muted-foreground">Completed tests will appear here</p>
+                      <p className="text-muted-foreground mb-4">Completed tests will appear here</p>
+                      <Button variant="outline" onClick={() => navigate("/tests/archive")}>
+                        View Archive
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>

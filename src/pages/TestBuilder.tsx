@@ -1,0 +1,725 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Header } from "@/components/Header";
+import { Sidebar } from "@/components/Sidebar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  ChevronLeft, ChevronRight, Search, Filter, GripVertical, Eye, Trash2, 
+  Plus, FileUp, Copy, CheckCircle, AlertCircle, Save, Send
+} from "lucide-react";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+
+interface Question {
+  id: number;
+  text: string;
+  domain: string;
+  difficulty: string;
+  language: string;
+  choices: string[];
+  correctAnswer: number;
+}
+
+const TestBuilder = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [previewQuestion, setPreviewQuestion] = useState<Question | null>(null);
+
+  // Step 1 - Basic Info
+  const [testName, setTestName] = useState("");
+  const [description, setDescription] = useState("");
+  const [approach, setApproach] = useState("Professional");
+  const [testType, setTestType] = useState("Certification");
+
+  // Step 2 - Questions
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedQuestions, setSelectedQuestions] = useState<Question[]>([]);
+
+  // Step 4 - Parameters
+  const [duration, setDuration] = useState(60);
+  const [showScoreImmediately, setShowScoreImmediately] = useState(true);
+  const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+  const [randomizeQuestions, setRandomizeQuestions] = useState(false);
+  const [randomizeChoices, setRandomizeChoices] = useState(true);
+  const [allowBackNavigation, setAllowBackNavigation] = useState(true);
+  const [passingScore, setPassingScore] = useState([70]);
+  const [shufflePerSession, setShufflePerSession] = useState(false);
+
+  const availableQuestions: Question[] = [
+    { id: 1, text: "What is a closure in JavaScript?", domain: "JavaScript", difficulty: "Medium", language: "EN", choices: ["A function", "A variable", "A way to preserve scope", "An object"], correctAnswer: 2 },
+    { id: 2, text: "Explain React hooks", domain: "React", difficulty: "Hard", language: "EN", choices: ["Class methods", "Functional features", "State management", "Props system"], correctAnswer: 1 },
+    { id: 3, text: "What is TypeScript?", domain: "TypeScript", difficulty: "Easy", language: "EN", choices: ["A JavaScript library", "A superset of JavaScript", "A framework", "A database"], correctAnswer: 1 },
+    { id: 4, text: "How does async/await work?", domain: "JavaScript", difficulty: "Medium", language: "EN", choices: ["Synchronous code", "Promise wrapper", "Callback function", "Event loop"], correctAnswer: 1 },
+    { id: 5, text: "What is JSX?", domain: "React", difficulty: "Easy", language: "EN", choices: ["JavaScript XML", "JSON extension", "Java Syntax", "JavaScript Express"], correctAnswer: 0 },
+  ];
+
+  const steps = [
+    { number: 1, title: "Basic Info", description: "Test details" },
+    { number: 2, title: "Select Questions", description: "Choose questions" },
+    { number: 3, title: "Organize", description: "Order & preview" },
+    { number: 4, title: "Parameters", description: "Test settings" },
+    { number: 5, title: "Review & Publish", description: "Final review" },
+  ];
+
+  const filteredQuestions = availableQuestions.filter(
+    q => !selectedQuestions.find(sq => sq.id === q.id) &&
+    q.text.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const addQuestion = (question: Question) => {
+    setSelectedQuestions([...selectedQuestions, question]);
+  };
+
+  const removeQuestion = (id: number) => {
+    setSelectedQuestions(selectedQuestions.filter(q => q.id !== id));
+  };
+
+  const handlePublish = () => {
+    toast({
+      title: "Test published successfully",
+      description: `"${testName}" is now available for sessions`,
+    });
+    navigate("/tests");
+  };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case "Easy": return "bg-green-500/10 text-green-700";
+      case "Medium": return "bg-yellow-500/10 text-yellow-700";
+      case "Hard": return "bg-red-500/10 text-red-700";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Header />
+      
+      <div className="flex flex-1">
+        <Sidebar />
+        
+        <main className="flex-1 p-6">
+          <div className="max-w-6xl mx-auto space-y-6">
+            {/* Breadcrumb */}
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="/tests">Test Management</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>Test Builder</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+
+            {/* Header */}
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">Test Builder</h1>
+                <p className="text-muted-foreground mt-1">Create a new test in {steps.length} simple steps</p>
+              </div>
+              <Button variant="outline" onClick={() => navigate("/tests")}>
+                <ChevronLeft className="mr-2 h-4 w-4" />
+                Back to Tests
+              </Button>
+            </div>
+
+            {/* Progress Steps */}
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between mb-4">
+                  {steps.map((step, idx) => (
+                    <div key={step.number} className="flex items-center flex-1">
+                      <div className="flex flex-col items-center flex-1">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-colors ${
+                          currentStep >= step.number 
+                            ? "bg-primary text-primary-foreground" 
+                            : "bg-muted text-muted-foreground"
+                        }`}>
+                          {currentStep > step.number ? <CheckCircle className="h-5 w-5" /> : step.number}
+                        </div>
+                        <div className="text-center mt-2">
+                          <div className={`text-sm font-medium ${currentStep >= step.number ? "text-foreground" : "text-muted-foreground"}`}>
+                            {step.title}
+                          </div>
+                          <div className="text-xs text-muted-foreground">{step.description}</div>
+                        </div>
+                      </div>
+                      {idx < steps.length - 1 && (
+                        <div className={`h-0.5 flex-1 mx-2 transition-colors ${
+                          currentStep > step.number ? "bg-primary" : "bg-muted"
+                        }`} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <Progress value={(currentStep / steps.length) * 100} className="h-2" />
+              </CardContent>
+            </Card>
+
+            {/* Step Content */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Step {currentStep}: {steps[currentStep - 1].title}</CardTitle>
+                <CardDescription>{steps[currentStep - 1].description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Step 1: Basic Info */}
+                {currentStep === 1 && (
+                  <div className="space-y-6">
+                    <div className="grid gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="testName">Test Name *</Label>
+                        <Input
+                          id="testName"
+                          placeholder="e.g., Java Certification Q4"
+                          value={testName}
+                          onChange={(e) => setTestName(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="description">Description</Label>
+                        <Textarea
+                          id="description"
+                          placeholder="Describe the purpose and content of this test..."
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          rows={4}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label>Approach *</Label>
+                        <RadioGroup value={approach} onValueChange={setApproach}>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Professional" id="professional" />
+                            <Label htmlFor="professional" className="font-normal cursor-pointer">
+                              Professional - For workplace skills assessment
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Education" id="education" />
+                            <Label htmlFor="education" className="font-normal cursor-pointer">
+                              Education - For academic evaluation
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Recruitment" id="recruitment" />
+                            <Label htmlFor="recruitment" className="font-normal cursor-pointer">
+                              Recruitment - For candidate screening
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label>Test Type *</Label>
+                        <RadioGroup value={testType} onValueChange={setTestType}>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Certification" id="certification" />
+                            <Label htmlFor="certification" className="font-normal cursor-pointer">
+                              Certification
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Assessment" id="assessment" />
+                            <Label htmlFor="assessment" className="font-normal cursor-pointer">
+                              Assessment
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="Quiz" id="quiz" />
+                            <Label htmlFor="quiz" className="font-normal cursor-pointer">
+                              Quiz
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 2: Select Questions */}
+                {currentStep === 2 && (
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {/* Available Questions */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold">Available Questions</h3>
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            <FileUp className="h-4 w-4 mr-2" />
+                            Import Excel
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Copy className="h-4 w-4 mr-2" />
+                            Clone Test
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input
+                            placeholder="Search questions..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-10"
+                          />
+                        </div>
+                        <Button variant="outline" size="icon">
+                          <Filter className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      <div className="border rounded-lg p-4 space-y-3 max-h-[500px] overflow-y-auto">
+                        {filteredQuestions.map((question) => (
+                          <Card key={question.id} className="hover:shadow-md transition-shadow">
+                            <CardContent className="p-4">
+                              <div className="flex justify-between items-start gap-4">
+                                <div className="flex-1 space-y-2">
+                                  <p className="font-medium text-sm">{question.text}</p>
+                                  <div className="flex gap-2 flex-wrap">
+                                    <Badge variant="outline" className="text-xs">{question.domain}</Badge>
+                                    <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
+                                      {question.difficulty}
+                                    </Badge>
+                                    <Badge variant="secondary" className="text-xs">{question.language}</Badge>
+                                  </div>
+                                </div>
+                                <div className="flex gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setPreviewQuestion(question)}
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => addQuestion(question)}
+                                  >
+                                    <Plus className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Selected Questions */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-semibold">Selected Questions ({selectedQuestions.length})</h3>
+                        {selectedQuestions.length > 0 && (
+                          <Button variant="ghost" size="sm" onClick={() => setSelectedQuestions([])}>
+                            Clear All
+                          </Button>
+                        )}
+                      </div>
+
+                      <div className="border rounded-lg p-4 space-y-3 max-h-[500px] overflow-y-auto">
+                        {selectedQuestions.length === 0 ? (
+                          <div className="text-center py-12 text-muted-foreground">
+                            <AlertCircle className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                            <p>No questions selected yet</p>
+                            <p className="text-sm">Add questions from the left panel</p>
+                          </div>
+                        ) : (
+                          selectedQuestions.map((question, index) => (
+                            <Card key={question.id}>
+                              <CardContent className="p-4">
+                                <div className="flex items-start gap-3">
+                                  <div className="flex items-center gap-2">
+                                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
+                                    <div className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center">
+                                      {index + 1}
+                                    </div>
+                                  </div>
+                                  <div className="flex-1">
+                                    <p className="font-medium text-sm">{question.text}</p>
+                                    <div className="flex gap-2 mt-2">
+                                      <Badge variant="outline" className="text-xs">{question.domain}</Badge>
+                                      <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
+                                        {question.difficulty}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                  <div className="flex gap-1">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => setPreviewQuestion(question)}
+                                    >
+                                      <Eye className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => removeQuestion(question.id)}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 3: Organize */}
+                {currentStep === 3 && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="font-semibold">Question Order</h3>
+                        <p className="text-sm text-muted-foreground">Drag to reorder questions</p>
+                      </div>
+                      <Badge variant="secondary">{selectedQuestions.length} questions</Badge>
+                    </div>
+
+                    <div className="space-y-3">
+                      {selectedQuestions.map((question, index) => (
+                        <Card key={question.id} className="hover:shadow-md transition-shadow cursor-move">
+                          <CardContent className="p-4">
+                            <div className="flex items-start gap-3">
+                              <GripVertical className="h-5 w-5 text-muted-foreground mt-1" />
+                              <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-semibold flex items-center justify-center">
+                                {index + 1}
+                              </div>
+                              <div className="flex-1">
+                                <p className="font-medium">{question.text}</p>
+                                <div className="flex gap-2 mt-2">
+                                  <Badge variant="outline" className="text-xs">{question.domain}</Badge>
+                                  <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
+                                    {question.difficulty}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">{question.language}</Badge>
+                                </div>
+                              </div>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setPreviewQuestion(question)}
+                              >
+                                <Eye className="h-4 w-4 mr-2" />
+                                Preview
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 4: Parameters */}
+                {currentStep === 4 && (
+                  <div className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label>Test Duration (minutes)</Label>
+                        <div className="flex items-center gap-4">
+                          <Slider
+                            value={[duration]}
+                            onValueChange={(value) => setDuration(value[0])}
+                            min={15}
+                            max={180}
+                            step={15}
+                            className="flex-1"
+                          />
+                          <div className="w-16 text-center font-semibold">{duration}m</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label>Passing Score (%)</Label>
+                        <div className="flex items-center gap-4">
+                          <Slider
+                            value={passingScore}
+                            onValueChange={setPassingScore}
+                            min={0}
+                            max={100}
+                            step={5}
+                            className="flex-1"
+                          />
+                          <div className="w-16 text-center font-semibold">{passingScore[0]}%</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="space-y-4">
+                      <h3 className="font-semibold">Display Settings</h3>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Show Score Immediately</Label>
+                          <p className="text-sm text-muted-foreground">Display score right after test completion</p>
+                        </div>
+                        <Switch checked={showScoreImmediately} onCheckedChange={setShowScoreImmediately} />
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Show Correct Answers</Label>
+                          <p className="text-sm text-muted-foreground">Reveal correct answers in results</p>
+                        </div>
+                        <Switch checked={showCorrectAnswers} onCheckedChange={setShowCorrectAnswers} />
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="space-y-4">
+                      <h3 className="font-semibold">Randomization</h3>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Randomize Questions</Label>
+                          <p className="text-sm text-muted-foreground">Shuffle question order for each participant</p>
+                        </div>
+                        <Switch checked={randomizeQuestions} onCheckedChange={setRandomizeQuestions} />
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Randomize Choices</Label>
+                          <p className="text-sm text-muted-foreground">Shuffle answer choices within questions</p>
+                        </div>
+                        <Switch checked={randomizeChoices} onCheckedChange={setRandomizeChoices} />
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Shuffle Per Session</Label>
+                          <p className="text-sm text-muted-foreground">Different order for each test session</p>
+                        </div>
+                        <Switch checked={shufflePerSession} onCheckedChange={setShufflePerSession} />
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="space-y-4">
+                      <h3 className="font-semibold">Navigation</h3>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Allow Back Navigation</Label>
+                          <p className="text-sm text-muted-foreground">Let participants go back to previous questions</p>
+                        </div>
+                        <Switch checked={allowBackNavigation} onCheckedChange={setAllowBackNavigation} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 5: Review & Publish */}
+                {currentStep === 5 && (
+                  <div className="space-y-6">
+                    <Card className="bg-muted/30">
+                      <CardHeader>
+                        <CardTitle>Test Summary</CardTitle>
+                        <CardDescription>Review all details before publishing</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="grid md:grid-cols-2 gap-6">
+                          <div>
+                            <h4 className="font-semibold mb-2">Basic Information</h4>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Test Name:</span>
+                                <span className="font-medium">{testName || "Not set"}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Approach:</span>
+                                <Badge variant="secondary">{approach}</Badge>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Type:</span>
+                                <Badge variant="outline">{testType}</Badge>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold mb-2">Test Configuration</h4>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Questions:</span>
+                                <span className="font-medium">{selectedQuestions.length}</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Duration:</span>
+                                <span className="font-medium">{duration} minutes</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-muted-foreground">Passing Score:</span>
+                                <span className="font-medium">{passingScore[0]}%</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <Separator />
+
+                        <div>
+                          <h4 className="font-semibold mb-2">Active Settings</h4>
+                          <div className="grid md:grid-cols-2 gap-2 text-sm">
+                            {showScoreImmediately && <Badge variant="secondary">Show Score Immediately</Badge>}
+                            {showCorrectAnswers && <Badge variant="secondary">Show Correct Answers</Badge>}
+                            {randomizeQuestions && <Badge variant="secondary">Randomize Questions</Badge>}
+                            {randomizeChoices && <Badge variant="secondary">Randomize Choices</Badge>}
+                            {allowBackNavigation && <Badge variant="secondary">Allow Back Navigation</Badge>}
+                            {shufflePerSession && <Badge variant="secondary">Shuffle Per Session</Badge>}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Questions Overview</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {selectedQuestions.slice(0, 3).map((question, index) => (
+                            <div key={question.id} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
+                              <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                                {index + 1}
+                              </div>
+                              <p className="text-sm flex-1">{question.text}</p>
+                              <Badge className={getDifficultyColor(question.difficulty)}>{question.difficulty}</Badge>
+                            </div>
+                          ))}
+                          {selectedQuestions.length > 3 && (
+                            <p className="text-sm text-muted-foreground text-center pt-2">
+                              And {selectedQuestions.length - 3} more questions...
+                            </p>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <div className="flex justify-center gap-3">
+                      <Button variant="outline" size="lg">
+                        <Eye className="mr-2 h-4 w-4" />
+                        Preview Test
+                      </Button>
+                      <Button variant="outline" size="lg">
+                        <Save className="mr-2 h-4 w-4" />
+                        Save as Draft
+                      </Button>
+                      <Button size="lg" onClick={handlePublish}>
+                        <Send className="mr-2 h-4 w-4" />
+                        Publish Test
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Navigation Buttons */}
+            <div className="flex justify-between">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
+                disabled={currentStep === 1}
+              >
+                <ChevronLeft className="mr-2 h-4 w-4" />
+                Previous
+              </Button>
+              
+              {currentStep < steps.length && (
+                <Button
+                  onClick={() => setCurrentStep(Math.min(steps.length, currentStep + 1))}
+                  disabled={currentStep === 1 && !testName}
+                >
+                  Next
+                  <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+
+      {/* Preview Question Dialog */}
+      <Dialog open={!!previewQuestion} onOpenChange={() => setPreviewQuestion(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Question Preview</DialogTitle>
+            <DialogDescription>Review question details and answer choices</DialogDescription>
+          </DialogHeader>
+          
+          {previewQuestion && (
+            <div className="space-y-4">
+              <div className="p-4 bg-muted/30 rounded-lg">
+                <p className="font-medium mb-4">{previewQuestion.text}</p>
+                
+                <div className="space-y-2">
+                  {previewQuestion.choices.map((choice, index) => (
+                    <div
+                      key={index}
+                      className={`p-3 rounded-lg border transition-colors ${
+                        index === previewQuestion.correctAnswer
+                          ? "bg-green-500/10 border-green-500/50"
+                          : "bg-background"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-6 h-6 rounded-full bg-muted text-muted-foreground text-sm flex items-center justify-center">
+                          {String.fromCharCode(65 + index)}
+                        </div>
+                        <span className="flex-1">{choice}</span>
+                        {index === previewQuestion.correctAnswer && (
+                          <CheckCircle className="h-5 w-5 text-green-600" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Badge variant="outline">{previewQuestion.domain}</Badge>
+                <Badge className={getDifficultyColor(previewQuestion.difficulty)}>
+                  {previewQuestion.difficulty}
+                </Badge>
+                <Badge variant="secondary">{previewQuestion.language}</Badge>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default TestBuilder;
