@@ -9,31 +9,320 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Edit, Trash2, Download, Upload, Database } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { Plus, Search, Edit, Trash2, Download, Upload, Database, ChevronDown, ChevronRight, Folder, FolderOpen, FileText } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+
+type Domain = {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  subDomains: SubDomain[];
+  expanded?: boolean;
+};
+
+type SubDomain = {
+  id: string;
+  title: string;
+  description: string;
+  topics: Topic[];
+  expanded?: boolean;
+};
+
+type Topic = {
+  id: string;
+  title: string;
+  description: string;
+};
+
+type SkillType = {
+  id: string;
+  category: "Hard" | "Soft" | "Strategy";
+  typeName: string;
+  description: string;
+  skills: Skill[];
+  expanded?: boolean;
+};
+
+type Skill = {
+  id: string;
+  name: string;
+  description: string;
+  difficulty?: string;
+};
+
+type Branch = {
+  id: string;
+  title: string;
+  description: string;
+  createdDate: string;
+};
 
 const MasterData = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("domains");
+  
+  // Dialog states
+  const [domainDialog, setDomainDialog] = useState(false);
+  const [subDomainDialog, setSubDomainDialog] = useState(false);
+  const [topicDialog, setTopicDialog] = useState(false);
+  const [skillTypeDialog, setSkillTypeDialog] = useState(false);
+  const [skillDialog, setSkillDialog] = useState(false);
+  const [branchDialog, setBranchDialog] = useState(false);
+  
+  // Selected items for nested operations
+  const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
+  const [selectedSubDomain, setSelectedSubDomain] = useState<string | null>(null);
+  const [selectedSkillType, setSelectedSkillType] = useState<string | null>(null);
+  
+  // Form states
+  const [domainForm, setDomainForm] = useState({ code: "", title: "", description: "" });
+  const [subDomainForm, setSubDomainForm] = useState({ title: "", description: "" });
+  const [topicForm, setTopicForm] = useState({ title: "", description: "" });
+  const [skillTypeForm, setSkillTypeForm] = useState({ category: "Hard" as "Hard" | "Soft" | "Strategy", typeName: "", description: "" });
+  const [skillForm, setSkillForm] = useState({ name: "", description: "", difficulty: "" });
+  const [branchForm, setBranchForm] = useState({ title: "", description: "" });
 
-  const domains = [
-    { id: 1, name: "Computer Science", subDomains: 12, questions: 145, status: "Active" },
-    { id: 2, name: "Mathematics", subDomains: 8, questions: 89, status: "Active" },
-    { id: 3, name: "Business", subDomains: 6, questions: 67, status: "Active" },
-  ];
+  // Mock Data
+  const [domains, setDomains] = useState<Domain[]>([
+    {
+      id: "1",
+      code: "CS",
+      title: "Computer Science",
+      description: "Computing and software development",
+      expanded: false,
+      subDomains: [
+        {
+          id: "1-1",
+          title: "Programming",
+          description: "Software development and coding",
+          expanded: false,
+          topics: [
+            { id: "1-1-1", title: "Object-Oriented Programming", description: "OOP principles and patterns" },
+            { id: "1-1-2", title: "Functional Programming", description: "FP concepts and practices" },
+          ]
+        },
+        {
+          id: "1-2",
+          title: "Data Structures",
+          description: "Organizing and storing data",
+          expanded: false,
+          topics: [
+            { id: "1-2-1", title: "Arrays & Lists", description: "Linear data structures" },
+          ]
+        }
+      ]
+    },
+    {
+      id: "2",
+      code: "MATH",
+      title: "Mathematics",
+      description: "Mathematical sciences and applications",
+      expanded: false,
+      subDomains: [
+        {
+          id: "2-1",
+          title: "Algebra",
+          description: "Abstract algebra and linear algebra",
+          expanded: false,
+          topics: [
+            { id: "2-1-1", title: "Linear Equations", description: "Solving linear systems" },
+          ]
+        }
+      ]
+    }
+  ]);
 
-  const skills = [
-    { id: 1, category: "Hard Skills", type: "Technical", name: "Java Programming", questions: 45 },
-    { id: 2, category: "Soft Skills", type: "Communication", name: "Leadership", questions: 23 },
-    { id: 3, category: "Strategic", type: "Management", name: "Project Management", questions: 34 },
-  ];
+  const [skillTypes, setSkillTypes] = useState<SkillType[]>([
+    {
+      id: "1",
+      category: "Hard",
+      typeName: "Programming Languages",
+      description: "Technical programming skills",
+      expanded: false,
+      skills: [
+        { id: "1-1", name: "Java", description: "Enterprise Java development", difficulty: "Medium" },
+        { id: "1-2", name: "Python", description: "General-purpose programming", difficulty: "Easy" },
+      ]
+    },
+    {
+      id: "2",
+      category: "Soft",
+      typeName: "Communication",
+      description: "Interpersonal communication skills",
+      expanded: false,
+      skills: [
+        { id: "2-1", name: "Leadership", description: "Team leadership abilities", difficulty: "Hard" },
+      ]
+    },
+    {
+      id: "3",
+      category: "Strategy",
+      typeName: "Management",
+      description: "Strategic management competencies",
+      expanded: false,
+      skills: [
+        { id: "3-1", name: "Project Management", description: "Planning and execution", difficulty: "Medium" },
+      ]
+    }
+  ]);
 
-  const handleSave = () => {
-    toast({
-      title: "Saved successfully",
-      description: "Your changes have been saved.",
-    });
-    setIsDialogOpen(false);
+  const [branches, setBranches] = useState<Branch[]>([
+    { id: "1", title: "Engineering", description: "Engineering and technical sciences", createdDate: "2024-01-15" },
+    { id: "2", title: "Business Administration", description: "Business and management", createdDate: "2024-01-20" },
+  ]);
+
+  // Toggle functions
+  const toggleDomain = (domainId: string) => {
+    setDomains(domains.map(d => d.id === domainId ? { ...d, expanded: !d.expanded } : d));
+  };
+
+  const toggleSubDomain = (domainId: string, subDomainId: string) => {
+    setDomains(domains.map(d => {
+      if (d.id === domainId) {
+        return {
+          ...d,
+          subDomains: d.subDomains.map(sd => 
+            sd.id === subDomainId ? { ...sd, expanded: !sd.expanded } : sd
+          )
+        };
+      }
+      return d;
+    }));
+  };
+
+  const toggleSkillType = (skillTypeId: string) => {
+    setSkillTypes(skillTypes.map(st => st.id === skillTypeId ? { ...st, expanded: !st.expanded } : st));
+  };
+
+  // CRUD handlers
+  const handleAddDomain = () => {
+    const newDomain: Domain = {
+      id: Date.now().toString(),
+      ...domainForm,
+      subDomains: [],
+      expanded: false
+    };
+    setDomains([...domains, newDomain]);
+    setDomainForm({ code: "", title: "", description: "" });
+    setDomainDialog(false);
+    toast({ title: "Domain created", description: "New domain added successfully" });
+  };
+
+  const handleAddSubDomain = () => {
+    if (!selectedDomain) return;
+    setDomains(domains.map(d => {
+      if (d.id === selectedDomain) {
+        return {
+          ...d,
+          subDomains: [...d.subDomains, {
+            id: `${d.id}-${Date.now()}`,
+            ...subDomainForm,
+            topics: [],
+            expanded: false
+          }]
+        };
+      }
+      return d;
+    }));
+    setSubDomainForm({ title: "", description: "" });
+    setSubDomainDialog(false);
+    setSelectedDomain(null);
+    toast({ title: "Sub-domain created", description: "New sub-domain added successfully" });
+  };
+
+  const handleAddTopic = () => {
+    if (!selectedDomain || !selectedSubDomain) return;
+    setDomains(domains.map(d => {
+      if (d.id === selectedDomain) {
+        return {
+          ...d,
+          subDomains: d.subDomains.map(sd => {
+            if (sd.id === selectedSubDomain) {
+              return {
+                ...sd,
+                topics: [...sd.topics, {
+                  id: `${sd.id}-${Date.now()}`,
+                  ...topicForm
+                }]
+              };
+            }
+            return sd;
+          })
+        };
+      }
+      return d;
+    }));
+    setTopicForm({ title: "", description: "" });
+    setTopicDialog(false);
+    setSelectedDomain(null);
+    setSelectedSubDomain(null);
+    toast({ title: "Topic created", description: "New topic added successfully" });
+  };
+
+  const handleAddSkillType = () => {
+    const newSkillType: SkillType = {
+      id: Date.now().toString(),
+      ...skillTypeForm,
+      skills: [],
+      expanded: false
+    };
+    setSkillTypes([...skillTypes, newSkillType]);
+    setSkillTypeForm({ category: "Hard", typeName: "", description: "" });
+    setSkillTypeDialog(false);
+    toast({ title: "Skill Type created", description: "New skill type added successfully" });
+  };
+
+  const handleAddSkill = () => {
+    if (!selectedSkillType) return;
+    setSkillTypes(skillTypes.map(st => {
+      if (st.id === selectedSkillType) {
+        return {
+          ...st,
+          skills: [...st.skills, {
+            id: `${st.id}-${Date.now()}`,
+            ...skillForm
+          }]
+        };
+      }
+      return st;
+    }));
+    setSkillForm({ name: "", description: "", difficulty: "" });
+    setSkillDialog(false);
+    setSelectedSkillType(null);
+    toast({ title: "Skill created", description: "New skill added successfully" });
+  };
+
+  const handleAddBranch = () => {
+    const newBranch: Branch = {
+      id: Date.now().toString(),
+      ...branchForm,
+      createdDate: new Date().toISOString().split('T')[0]
+    };
+    setBranches([...branches, newBranch]);
+    setBranchForm({ title: "", description: "" });
+    setBranchDialog(false);
+    toast({ title: "Branch created", description: "New branch added successfully" });
+  };
+
+  const handleDelete = (type: string, id: string) => {
+    if (type === "domain") {
+      setDomains(domains.filter(d => d.id !== id));
+    } else if (type === "branch") {
+      setBranches(branches.filter(b => b.id !== id));
+    } else if (type === "skillType") {
+      setSkillTypes(skillTypes.filter(st => st.id !== id));
+    }
+    toast({ title: "Deleted", description: `${type} removed successfully` });
+  };
+
+  const getCategoryBadgeVariant = (category: string) => {
+    if (category === "Hard") return "default";
+    if (category === "Soft") return "secondary";
+    return "outline";
   };
 
   return (
@@ -108,7 +397,7 @@ const MasterData = () => {
             </div>
 
             {/* Main Content Tabs */}
-            <Tabs defaultValue="domains" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="domains">Domains</TabsTrigger>
                 <TabsTrigger value="skills">Skills</TabsTrigger>
@@ -117,17 +406,28 @@ const MasterData = () => {
                 <TabsTrigger value="languages">Languages</TabsTrigger>
               </TabsList>
 
-              {/* Domains Tab */}
+              {/* Domains Tab - Hierarchical */}
               <TabsContent value="domains" className="space-y-4">
                 <Card>
                   <CardHeader>
                     <div className="flex justify-between items-center">
                       <div>
-                        <CardTitle>Domain Management</CardTitle>
-                        <CardDescription>Organize knowledge domains and sub-domains</CardDescription>
+                        <Breadcrumb>
+                          <BreadcrumbList>
+                            <BreadcrumbItem>
+                              <BreadcrumbLink href="/master-data">Master Data</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                              <BreadcrumbPage>Domains</BreadcrumbPage>
+                            </BreadcrumbItem>
+                          </BreadcrumbList>
+                        </Breadcrumb>
+                        <CardTitle className="mt-2">Domain Hierarchy</CardTitle>
+                        <CardDescription>Manage domains, sub-domains, and topics</CardDescription>
                       </div>
                       
-                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                      <Dialog open={domainDialog} onOpenChange={setDomainDialog}>
                         <DialogTrigger asChild>
                           <Button>
                             <Plus className="mr-2 h-4 w-4" />
@@ -137,21 +437,40 @@ const MasterData = () => {
                         <DialogContent>
                           <DialogHeader>
                             <DialogTitle>Create New Domain</DialogTitle>
-                            <DialogDescription>Add a new knowledge domain to your organization</DialogDescription>
+                            <DialogDescription>Add a new knowledge domain</DialogDescription>
                           </DialogHeader>
                           <div className="grid gap-4 py-4">
                             <div className="grid gap-2">
-                              <Label htmlFor="name">Domain Name</Label>
-                              <Input id="name" placeholder="e.g., Computer Science" />
+                              <Label htmlFor="domain-code">Domain Code</Label>
+                              <Input 
+                                id="domain-code" 
+                                placeholder="e.g., CS" 
+                                value={domainForm.code}
+                                onChange={(e) => setDomainForm({...domainForm, code: e.target.value})}
+                              />
                             </div>
                             <div className="grid gap-2">
-                              <Label htmlFor="description">Description</Label>
-                              <Input id="description" placeholder="Brief description" />
+                              <Label htmlFor="domain-title">Domain Title</Label>
+                              <Input 
+                                id="domain-title" 
+                                placeholder="e.g., Computer Science" 
+                                value={domainForm.title}
+                                onChange={(e) => setDomainForm({...domainForm, title: e.target.value})}
+                              />
+                            </div>
+                            <div className="grid gap-2">
+                              <Label htmlFor="domain-desc">Description</Label>
+                              <Textarea 
+                                id="domain-desc" 
+                                placeholder="Brief description" 
+                                value={domainForm.description}
+                                onChange={(e) => setDomainForm({...domainForm, description: e.target.value})}
+                              />
                             </div>
                           </div>
                           <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                            <Button onClick={handleSave}>Create Domain</Button>
+                            <Button variant="outline" onClick={() => setDomainDialog(false)}>Cancel</Button>
+                            <Button onClick={handleAddDomain}>Create Domain</Button>
                           </DialogFooter>
                         </DialogContent>
                       </Dialog>
@@ -159,8 +478,8 @@ const MasterData = () => {
                   </CardHeader>
                   
                   <CardContent>
-                    <div className="mb-4">
-                      <div className="relative">
+                    <div className="mb-4 flex gap-2">
+                      <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           placeholder="Search domains..."
@@ -171,110 +490,524 @@ const MasterData = () => {
                       </div>
                     </div>
 
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Domain Name</TableHead>
-                          <TableHead>Sub-Domains</TableHead>
-                          <TableHead>Questions</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
+                    {domains.length === 0 ? (
+                      <div className="text-center py-12">
+                        <Folder className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-medium mb-2">No domains yet</h3>
+                        <p className="text-muted-foreground mb-4">Create your first domain to get started</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
                         {domains.map((domain) => (
-                          <TableRow key={domain.id}>
-                            <TableCell className="font-medium">{domain.name}</TableCell>
-                            <TableCell>{domain.subDomains}</TableCell>
-                            <TableCell>{domain.questions}</TableCell>
-                            <TableCell>
-                              <Badge variant="secondary">{domain.status}</Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <Button variant="ghost" size="sm">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="sm">
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
+                          <div key={domain.id} className="border rounded-lg">
+                            {/* Domain Level */}
+                            <div className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+                              <div className="flex items-center gap-3 flex-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => toggleDomain(domain.id)}
+                                  className="p-0 h-6 w-6"
+                                >
+                                  {domain.expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                </Button>
+                                {domain.expanded ? <FolderOpen className="h-5 w-5 text-primary" /> : <Folder className="h-5 w-5 text-muted-foreground" />}
+                                <div>
+                                  <div className="font-medium">{domain.title}</div>
+                                  <div className="text-sm text-muted-foreground">{domain.code} • {domain.subDomains.length} sub-domains</div>
+                                </div>
+                              </div>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedDomain(domain.id);
+                                    setSubDomainDialog(true);
+                                  }}
+                                >
+                                  <Plus className="mr-2 h-3 w-3" />
+                                  Add Sub-Domain
+                                </Button>
+                                <Button variant="ghost" size="sm">
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => handleDelete("domain", domain.id)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Sub-Domains */}
+                            {domain.expanded && domain.subDomains.length > 0 && (
+                              <div className="ml-10 border-l-2 border-muted">
+                                {domain.subDomains.map((subDomain) => (
+                                  <div key={subDomain.id}>
+                                    <div className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors">
+                                      <div className="flex items-center gap-3 flex-1">
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => toggleSubDomain(domain.id, subDomain.id)}
+                                          className="p-0 h-6 w-6"
+                                        >
+                                          {subDomain.expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                        </Button>
+                                        {subDomain.expanded ? <FolderOpen className="h-4 w-4 text-secondary" /> : <Folder className="h-4 w-4 text-muted-foreground" />}
+                                        <div>
+                                          <div className="font-medium text-sm">{subDomain.title}</div>
+                                          <div className="text-xs text-muted-foreground">{subDomain.topics.length} topics</div>
+                                        </div>
+                                      </div>
+                                      <div className="flex gap-1">
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => {
+                                            setSelectedDomain(domain.id);
+                                            setSelectedSubDomain(subDomain.id);
+                                            setTopicDialog(true);
+                                          }}
+                                        >
+                                          <Plus className="mr-1 h-3 w-3" />
+                                          Topic
+                                        </Button>
+                                        <Button variant="ghost" size="sm">
+                                          <Edit className="h-3 w-3" />
+                                        </Button>
+                                      </div>
+                                    </div>
+
+                                    {/* Topics */}
+                                    {subDomain.expanded && subDomain.topics.length > 0 && (
+                                      <div className="ml-10 border-l border-muted">
+                                        {subDomain.topics.map((topic) => (
+                                          <div key={topic.id} className="flex items-center justify-between p-3 hover:bg-muted/20 transition-colors">
+                                            <div className="flex items-center gap-3">
+                                              <FileText className="h-4 w-4 text-muted-foreground" />
+                                              <div>
+                                                <div className="text-sm font-medium">{topic.title}</div>
+                                                <div className="text-xs text-muted-foreground">{topic.description}</div>
+                                              </div>
+                                            </div>
+                                            <div className="flex gap-1">
+                                              <Button variant="ghost" size="sm">
+                                                <Edit className="h-3 w-3" />
+                                              </Button>
+                                              <Button variant="ghost" size="sm">
+                                                <Trash2 className="h-3 w-3 text-destructive" />
+                                              </Button>
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         ))}
-                      </TableBody>
-                    </Table>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
+
+                {/* Sub-Domain Dialog */}
+                <Dialog open={subDomainDialog} onOpenChange={setSubDomainDialog}>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Sub-Domain</DialogTitle>
+                      <DialogDescription>Create a new sub-domain under the selected domain</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid gap-2">
+                        <Label htmlFor="subdomain-title">Sub-Domain Title</Label>
+                        <Input 
+                          id="subdomain-title" 
+                          placeholder="e.g., Programming" 
+                          value={subDomainForm.title}
+                          onChange={(e) => setSubDomainForm({...subDomainForm, title: e.target.value})}
+                        />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="subdomain-desc">Description</Label>
+                        <Textarea 
+                          id="subdomain-desc" 
+                          placeholder="Brief description" 
+                          value={subDomainForm.description}
+                          onChange={(e) => setSubDomainForm({...subDomainForm, description: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setSubDomainDialog(false)}>Cancel</Button>
+                      <Button onClick={handleAddSubDomain}>Create Sub-Domain</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+
+                {/* Topic Dialog */}
+                <Dialog open={topicDialog} onOpenChange={setTopicDialog}>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Topic</DialogTitle>
+                      <DialogDescription>Create a new topic under the selected sub-domain</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid gap-2">
+                        <Label htmlFor="topic-title">Topic Title</Label>
+                        <Input 
+                          id="topic-title" 
+                          placeholder="e.g., Object-Oriented Programming" 
+                          value={topicForm.title}
+                          onChange={(e) => setTopicForm({...topicForm, title: e.target.value})}
+                        />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="topic-desc">Description</Label>
+                        <Textarea 
+                          id="topic-desc" 
+                          placeholder="Brief description" 
+                          value={topicForm.description}
+                          onChange={(e) => setTopicForm({...topicForm, description: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setTopicDialog(false)}>Cancel</Button>
+                      <Button onClick={handleAddTopic}>Create Topic</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </TabsContent>
 
-              {/* Skills Tab */}
+              {/* Skills Tab - with Skill Types */}
               <TabsContent value="skills" className="space-y-4">
                 <Card>
                   <CardHeader>
                     <div className="flex justify-between items-center">
                       <div>
-                        <CardTitle>Skills Management</CardTitle>
-                        <CardDescription>Define professional competencies and skill types</CardDescription>
+                        <Breadcrumb>
+                          <BreadcrumbList>
+                            <BreadcrumbItem>
+                              <BreadcrumbLink href="/master-data">Master Data</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                              <BreadcrumbPage>Skills</BreadcrumbPage>
+                            </BreadcrumbItem>
+                          </BreadcrumbList>
+                        </Breadcrumb>
+                        <CardTitle className="mt-2">Skills & Skill Types</CardTitle>
+                        <CardDescription>Manage skill types (Hard/Soft/Strategy) and associated skills</CardDescription>
                       </div>
-                      <Button>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Add Skill
-                      </Button>
+                      
+                      <Dialog open={skillTypeDialog} onOpenChange={setSkillTypeDialog}>
+                        <DialogTrigger asChild>
+                          <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add Skill Type
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Create Skill Type</DialogTitle>
+                            <DialogDescription>Add a new skill type with category</DialogDescription>
+                          </DialogHeader>
+                          <div className="grid gap-4 py-4">
+                            <div className="grid gap-2">
+                              <Label htmlFor="skill-category">Category</Label>
+                              <Select 
+                                value={skillTypeForm.category} 
+                                onValueChange={(value: "Hard" | "Soft" | "Strategy") => setSkillTypeForm({...skillTypeForm, category: value})}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Hard">Hard Skills</SelectItem>
+                                  <SelectItem value="Soft">Soft Skills</SelectItem>
+                                  <SelectItem value="Strategy">Strategy Skills</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="grid gap-2">
+                              <Label htmlFor="skilltype-name">Type Name</Label>
+                              <Input 
+                                id="skilltype-name" 
+                                placeholder="e.g., Programming Languages" 
+                                value={skillTypeForm.typeName}
+                                onChange={(e) => setSkillTypeForm({...skillTypeForm, typeName: e.target.value})}
+                              />
+                            </div>
+                            <div className="grid gap-2">
+                              <Label htmlFor="skilltype-desc">Description</Label>
+                              <Textarea 
+                                id="skilltype-desc" 
+                                placeholder="Brief description" 
+                                value={skillTypeForm.description}
+                                onChange={(e) => setSkillTypeForm({...skillTypeForm, description: e.target.value})}
+                              />
+                            </div>
+                          </div>
+                          <DialogFooter>
+                            <Button variant="outline" onClick={() => setSkillTypeDialog(false)}>Cancel</Button>
+                            <Button onClick={handleAddSkillType}>Create Skill Type</Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </div>
                   </CardHeader>
                   
                   <CardContent>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Category</TableHead>
-                          <TableHead>Type</TableHead>
-                          <TableHead>Skill Name</TableHead>
-                          <TableHead>Questions</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {skills.map((skill) => (
-                          <TableRow key={skill.id}>
-                            <TableCell>
-                              <Badge>{skill.category}</Badge>
-                            </TableCell>
-                            <TableCell>{skill.type}</TableCell>
-                            <TableCell className="font-medium">{skill.name}</TableCell>
-                            <TableCell>{skill.questions}</TableCell>
-                            <TableCell className="text-right">
-                              <Button variant="ghost" size="sm">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="sm">
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
+                    {skillTypes.length === 0 ? (
+                      <div className="text-center py-12">
+                        <Database className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-medium mb-2">No skill types yet</h3>
+                        <p className="text-muted-foreground mb-4">Create your first skill type to get started</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {skillTypes.map((skillType) => (
+                          <div key={skillType.id} className="border rounded-lg">
+                            {/* Skill Type Level */}
+                            <div className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+                              <div className="flex items-center gap-3 flex-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => toggleSkillType(skillType.id)}
+                                  className="p-0 h-6 w-6"
+                                >
+                                  {skillType.expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                </Button>
+                                <Badge variant={getCategoryBadgeVariant(skillType.category)}>
+                                  {skillType.category}
+                                </Badge>
+                                <div>
+                                  <div className="font-medium">{skillType.typeName}</div>
+                                  <div className="text-sm text-muted-foreground">{skillType.description} • {skillType.skills.length} skills</div>
+                                </div>
+                              </div>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedSkillType(skillType.id);
+                                    setSkillDialog(true);
+                                  }}
+                                >
+                                  <Plus className="mr-2 h-3 w-3" />
+                                  Add Skill
+                                </Button>
+                                <Button variant="ghost" size="sm">
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => handleDelete("skillType", skillType.id)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Skills */}
+                            {skillType.expanded && skillType.skills.length > 0 && (
+                              <div className="ml-10 border-t">
+                                {skillType.skills.map((skill) => (
+                                  <div key={skill.id} className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors border-b last:border-b-0">
+                                    <div className="flex items-center gap-3">
+                                      <div>
+                                        <div className="font-medium text-sm">{skill.name}</div>
+                                        <div className="text-xs text-muted-foreground">{skill.description}</div>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      {skill.difficulty && (
+                                        <Badge variant="outline" className="text-xs">
+                                          {skill.difficulty}
+                                        </Badge>
+                                      )}
+                                      <Button variant="ghost" size="sm">
+                                        <Edit className="h-3 w-3" />
+                                      </Button>
+                                      <Button variant="ghost" size="sm">
+                                        <Trash2 className="h-3 w-3 text-destructive" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         ))}
-                      </TableBody>
-                    </Table>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
+
+                {/* Skill Dialog */}
+                <Dialog open={skillDialog} onOpenChange={setSkillDialog}>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Skill</DialogTitle>
+                      <DialogDescription>Create a new skill under the selected skill type</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid gap-2">
+                        <Label htmlFor="skill-name">Skill Name</Label>
+                        <Input 
+                          id="skill-name" 
+                          placeholder="e.g., Java" 
+                          value={skillForm.name}
+                          onChange={(e) => setSkillForm({...skillForm, name: e.target.value})}
+                        />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="skill-desc">Description</Label>
+                        <Textarea 
+                          id="skill-desc" 
+                          placeholder="Brief description" 
+                          value={skillForm.description}
+                          onChange={(e) => setSkillForm({...skillForm, description: e.target.value})}
+                        />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="skill-difficulty">Difficulty Level (optional)</Label>
+                        <Select 
+                          value={skillForm.difficulty} 
+                          onValueChange={(value) => setSkillForm({...skillForm, difficulty: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select difficulty" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Easy">Easy</SelectItem>
+                            <SelectItem value="Medium">Medium</SelectItem>
+                            <SelectItem value="Hard">Hard</SelectItem>
+                            <SelectItem value="Expert">Expert</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setSkillDialog(false)}>Cancel</Button>
+                      <Button onClick={handleAddSkill}>Create Skill</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </TabsContent>
 
               {/* Branches Tab */}
               <TabsContent value="branches" className="space-y-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Academic Branches</CardTitle>
-                    <CardDescription>Manage academic sectors for education approach</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-12">
-                      <Database className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                      <h3 className="text-lg font-medium mb-2">No branches defined yet</h3>
-                      <p className="text-muted-foreground mb-4">Create your first academic branch to get started</p>
-                      <Button>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Add Branch
-                      </Button>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <Breadcrumb>
+                          <BreadcrumbList>
+                            <BreadcrumbItem>
+                              <BreadcrumbLink href="/master-data">Master Data</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                              <BreadcrumbPage>Branches</BreadcrumbPage>
+                            </BreadcrumbItem>
+                          </BreadcrumbList>
+                        </Breadcrumb>
+                        <CardTitle className="mt-2">Academic Branches</CardTitle>
+                        <CardDescription>Manage academic sectors for education approach</CardDescription>
+                      </div>
+                      
+                      <Dialog open={branchDialog} onOpenChange={setBranchDialog}>
+                        <DialogTrigger asChild>
+                          <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add Branch
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Create Branch</DialogTitle>
+                            <DialogDescription>Add a new academic branch</DialogDescription>
+                          </DialogHeader>
+                          <div className="grid gap-4 py-4">
+                            <div className="grid gap-2">
+                              <Label htmlFor="branch-title">Title</Label>
+                              <Input 
+                                id="branch-title" 
+                                placeholder="e.g., Engineering" 
+                                value={branchForm.title}
+                                onChange={(e) => setBranchForm({...branchForm, title: e.target.value})}
+                              />
+                            </div>
+                            <div className="grid gap-2">
+                              <Label htmlFor="branch-desc">Description</Label>
+                              <Textarea 
+                                id="branch-desc" 
+                                placeholder="Brief description (optional)" 
+                                value={branchForm.description}
+                                onChange={(e) => setBranchForm({...branchForm, description: e.target.value})}
+                              />
+                            </div>
+                          </div>
+                          <DialogFooter>
+                            <Button variant="outline" onClick={() => setBranchDialog(false)}>Cancel</Button>
+                            <Button onClick={handleAddBranch}>Create Branch</Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </div>
+                  </CardHeader>
+                  
+                  <CardContent>
+                    {branches.length === 0 ? (
+                      <div className="text-center py-12">
+                        <Database className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                        <h3 className="text-lg font-medium mb-2">No branches defined yet</h3>
+                        <p className="text-muted-foreground mb-4">Create your first academic branch to get started</p>
+                      </div>
+                    ) : (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Title</TableHead>
+                            <TableHead>Description</TableHead>
+                            <TableHead>Created Date</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {branches.map((branch) => (
+                            <TableRow key={branch.id}>
+                              <TableCell className="font-medium">{branch.title}</TableCell>
+                              <TableCell className="text-muted-foreground">{branch.description}</TableCell>
+                              <TableCell>{new Date(branch.createdDate).toLocaleDateString()}</TableCell>
+                              <TableCell className="text-right">
+                                <Button variant="ghost" size="sm">
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => handleDelete("branch", branch.id)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
