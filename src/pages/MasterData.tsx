@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { Plus, Search, Edit, Trash2, Download, Upload, Database, ChevronDown, ChevronRight, Folder, FolderOpen, FileText } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Download, Upload, Database, ChevronDown, ChevronRight, Folder, FolderOpen, FileText, Award, Target, Layers } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 type Domain = {
@@ -38,9 +38,11 @@ type Topic = {
   description: string;
 };
 
+type SkillCategory = "Hard Skills" | "Soft Skills" | "Strategy Skills";
+
 type SkillType = {
   id: string;
-  category: "Hard" | "Soft" | "Strategy";
+  category: SkillCategory;
   typeName: string;
   description: string;
   skills: Skill[];
@@ -51,7 +53,6 @@ type Skill = {
   id: string;
   name: string;
   description: string;
-  difficulty?: string;
 };
 
 type Branch = {
@@ -82,9 +83,13 @@ const MasterData = () => {
   const [domainForm, setDomainForm] = useState({ code: "", title: "", description: "" });
   const [subDomainForm, setSubDomainForm] = useState({ title: "", description: "" });
   const [topicForm, setTopicForm] = useState({ title: "", description: "" });
-  const [skillTypeForm, setSkillTypeForm] = useState({ category: "Hard" as "Hard" | "Soft" | "Strategy", typeName: "", description: "" });
-  const [skillForm, setSkillForm] = useState({ name: "", description: "", difficulty: "" });
+  const [skillTypeForm, setSkillTypeForm] = useState({ category: "Hard Skills" as SkillCategory, typeName: "", description: "" });
+  const [skillForm, setSkillForm] = useState({ name: "", description: "" });
   const [branchForm, setBranchForm] = useState({ title: "", description: "" });
+  
+  // Skills category expansion
+  const [expandedCategories, setExpandedCategories] = useState<Set<SkillCategory>>(new Set());
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   // Mock Data
   const [domains, setDomains] = useState<Domain[]>([
@@ -139,33 +144,33 @@ const MasterData = () => {
   const [skillTypes, setSkillTypes] = useState<SkillType[]>([
     {
       id: "1",
-      category: "Hard",
+      category: "Hard Skills",
       typeName: "Programming Languages",
       description: "Technical programming skills",
       expanded: false,
       skills: [
-        { id: "1-1", name: "Java", description: "Enterprise Java development", difficulty: "Medium" },
-        { id: "1-2", name: "Python", description: "General-purpose programming", difficulty: "Easy" },
+        { id: "1-1", name: "Java", description: "Enterprise Java development" },
+        { id: "1-2", name: "Python", description: "General-purpose programming" },
       ]
     },
     {
       id: "2",
-      category: "Soft",
+      category: "Soft Skills",
       typeName: "Communication",
       description: "Interpersonal communication skills",
       expanded: false,
       skills: [
-        { id: "2-1", name: "Leadership", description: "Team leadership abilities", difficulty: "Hard" },
+        { id: "2-1", name: "Leadership", description: "Team leadership abilities" },
       ]
     },
     {
       id: "3",
-      category: "Strategy",
+      category: "Strategy Skills",
       typeName: "Management",
       description: "Strategic management competencies",
       expanded: false,
       skills: [
-        { id: "3-1", name: "Project Management", description: "Planning and execution", difficulty: "Medium" },
+        { id: "3-1", name: "Project Management", description: "Planning and execution" },
       ]
     }
   ]);
@@ -271,7 +276,7 @@ const MasterData = () => {
       expanded: false
     };
     setSkillTypes([...skillTypes, newSkillType]);
-    setSkillTypeForm({ category: "Hard", typeName: "", description: "" });
+    setSkillTypeForm({ category: "Hard Skills", typeName: "", description: "" });
     setSkillTypeDialog(false);
     toast({ title: "Skill Type created", description: "New skill type added successfully" });
   };
@@ -290,10 +295,38 @@ const MasterData = () => {
       }
       return st;
     }));
-    setSkillForm({ name: "", description: "", difficulty: "" });
+    setSkillForm({ name: "", description: "" });
     setSkillDialog(false);
     setSelectedSkillType(null);
     toast({ title: "Skill created", description: "New skill added successfully" });
+  };
+
+  const toggleCategory = (category: SkillCategory) => {
+    const newExpanded = new Set(expandedCategories);
+    if (newExpanded.has(category)) {
+      newExpanded.delete(category);
+    } else {
+      newExpanded.add(category);
+    }
+    setExpandedCategories(newExpanded);
+  };
+
+  const getCategoryColor = (category: SkillCategory): string => {
+    switch(category) {
+      case 'Hard Skills': return 'bg-blue-500/10 text-blue-700 border-blue-300';
+      case 'Soft Skills': return 'bg-green-500/10 text-green-700 border-green-300';
+      case 'Strategy Skills': return 'bg-orange-500/10 text-orange-700 border-orange-300';
+      default: return 'bg-gray-500/10 text-gray-700 border-gray-300';
+    }
+  };
+
+  const getCategoryIcon = (category: SkillCategory) => {
+    switch(category) {
+      case 'Hard Skills': return <Database className="h-5 w-5" />;
+      case 'Soft Skills': return <Award className="h-5 w-5" />;
+      case 'Strategy Skills': return <Target className="h-5 w-5" />;
+      default: return <Layers className="h-5 w-5" />;
+    }
   };
 
   const handleAddBranch = () => {
@@ -319,10 +352,9 @@ const MasterData = () => {
     toast({ title: "Deleted", description: `${type} removed successfully` });
   };
 
-  const getCategoryBadgeVariant = (category: string) => {
-    if (category === "Hard") return "default";
-    if (category === "Soft") return "secondary";
-    return "outline";
+  const getFilteredSkillTypes = () => {
+    if (categoryFilter === "all") return skillTypes;
+    return skillTypes.filter(type => type.category === categoryFilter);
   };
 
   return (
@@ -686,7 +718,7 @@ const MasterData = () => {
                 </Dialog>
               </TabsContent>
 
-              {/* Skills Tab - with Skill Types */}
+              {/* Skills Tab - Hierarchical Category → Type → Skill */}
               <TabsContent value="skills" className="space-y-4">
                 <Card>
                   <CardHeader>
@@ -703,152 +735,207 @@ const MasterData = () => {
                             </BreadcrumbItem>
                           </BreadcrumbList>
                         </Breadcrumb>
-                        <CardTitle className="mt-2">Skills & Skill Types</CardTitle>
-                        <CardDescription>Manage skill types (Hard/Soft/Strategy) and associated skills</CardDescription>
+                        <CardTitle className="mt-2">Skills Hierarchy</CardTitle>
+                        <CardDescription>Category → Type → Skill structure (Hard/Soft/Strategy)</CardDescription>
                       </div>
                       
-                      <Dialog open={skillTypeDialog} onOpenChange={setSkillTypeDialog}>
-                        <DialogTrigger asChild>
-                          <Button>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Add Skill Type
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Create Skill Type</DialogTitle>
-                            <DialogDescription>Add a new skill type with category</DialogDescription>
-                          </DialogHeader>
-                          <div className="grid gap-4 py-4">
-                            <div className="grid gap-2">
-                              <Label htmlFor="skill-category">Category</Label>
-                              <Select 
-                                value={skillTypeForm.category} 
-                                onValueChange={(value: "Hard" | "Soft" | "Strategy") => setSkillTypeForm({...skillTypeForm, category: value})}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select category" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="Hard">Hard Skills</SelectItem>
-                                  <SelectItem value="Soft">Soft Skills</SelectItem>
-                                  <SelectItem value="Strategy">Strategy Skills</SelectItem>
-                                </SelectContent>
-                              </Select>
+                      <div className="flex gap-2">
+                        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                          <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Filter by category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All Categories</SelectItem>
+                            <SelectItem value="Hard Skills">Hard Skills</SelectItem>
+                            <SelectItem value="Soft Skills">Soft Skills</SelectItem>
+                            <SelectItem value="Strategy Skills">Strategy Skills</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        
+                        <Dialog open={skillTypeDialog} onOpenChange={setSkillTypeDialog}>
+                          <DialogTrigger asChild>
+                            <Button>
+                              <Plus className="mr-2 h-4 w-4" />
+                              Add Type
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Create Skill Type</DialogTitle>
+                              <DialogDescription>Add a new skill type under a category</DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-4 py-4">
+                              <div className="grid gap-2">
+                                <Label htmlFor="skill-category">Category *</Label>
+                                <Select 
+                                  value={skillTypeForm.category} 
+                                  onValueChange={(value: SkillCategory) => setSkillTypeForm({...skillTypeForm, category: value})}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select category" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="Hard Skills">Hard Skills</SelectItem>
+                                    <SelectItem value="Soft Skills">Soft Skills</SelectItem>
+                                    <SelectItem value="Strategy Skills">Strategy Skills</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div className="grid gap-2">
+                                <Label htmlFor="skilltype-name">Type Name *</Label>
+                                <Input 
+                                  id="skilltype-name" 
+                                  placeholder="e.g., Programming Languages" 
+                                  value={skillTypeForm.typeName}
+                                  onChange={(e) => setSkillTypeForm({...skillTypeForm, typeName: e.target.value})}
+                                />
+                              </div>
+                              <div className="grid gap-2">
+                                <Label htmlFor="skilltype-desc">Description</Label>
+                                <Textarea 
+                                  id="skilltype-desc" 
+                                  placeholder="Brief description" 
+                                  value={skillTypeForm.description}
+                                  onChange={(e) => setSkillTypeForm({...skillTypeForm, description: e.target.value})}
+                                />
+                              </div>
                             </div>
-                            <div className="grid gap-2">
-                              <Label htmlFor="skilltype-name">Type Name</Label>
-                              <Input 
-                                id="skilltype-name" 
-                                placeholder="e.g., Programming Languages" 
-                                value={skillTypeForm.typeName}
-                                onChange={(e) => setSkillTypeForm({...skillTypeForm, typeName: e.target.value})}
-                              />
-                            </div>
-                            <div className="grid gap-2">
-                              <Label htmlFor="skilltype-desc">Description</Label>
-                              <Textarea 
-                                id="skilltype-desc" 
-                                placeholder="Brief description" 
-                                value={skillTypeForm.description}
-                                onChange={(e) => setSkillTypeForm({...skillTypeForm, description: e.target.value})}
-                              />
-                            </div>
-                          </div>
-                          <DialogFooter>
-                            <Button variant="outline" onClick={() => setSkillTypeDialog(false)}>Cancel</Button>
-                            <Button onClick={handleAddSkillType}>Create Skill Type</Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
+                            <DialogFooter>
+                              <Button variant="outline" onClick={() => setSkillTypeDialog(false)}>Cancel</Button>
+                              <Button onClick={handleAddSkillType}>Create Type</Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
                     </div>
                   </CardHeader>
                   
                   <CardContent>
                     {skillTypes.length === 0 ? (
                       <div className="text-center py-12">
-                        <Database className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                        <Layers className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                         <h3 className="text-lg font-medium mb-2">No skill types yet</h3>
                         <p className="text-muted-foreground mb-4">Create your first skill type to get started</p>
                       </div>
                     ) : (
-                      <div className="space-y-3">
-                        {skillTypes.map((skillType) => (
-                          <div key={skillType.id} className="border rounded-lg">
-                            {/* Skill Type Level */}
-                            <div className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
-                              <div className="flex items-center gap-3 flex-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => toggleSkillType(skillType.id)}
-                                  className="p-0 h-6 w-6"
+                      <div className="space-y-4">
+                        {(["Hard Skills", "Soft Skills", "Strategy Skills"] as SkillCategory[])
+                          .filter(category => categoryFilter === "all" || categoryFilter === category)
+                          .map(category => {
+                            const categoryTypes = getFilteredSkillTypes().filter(t => t.category === category);
+                            const isExpanded = expandedCategories.has(category);
+                            
+                            if (categoryTypes.length === 0 && categoryFilter !== "all") return null;
+                            
+                            return (
+                              <Card key={category} className={`border-l-4 overflow-hidden ${getCategoryColor(category)}`}>
+                                <CardHeader 
+                                  className={`cursor-pointer hover:bg-accent/50 transition-colors ${getCategoryColor(category)}`}
+                                  onClick={() => toggleCategory(category)}
                                 >
-                                  {skillType.expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                                </Button>
-                                <Badge variant={getCategoryBadgeVariant(skillType.category)}>
-                                  {skillType.category}
-                                </Badge>
-                                <div>
-                                  <div className="font-medium">{skillType.typeName}</div>
-                                  <div className="text-sm text-muted-foreground">{skillType.description} • {skillType.skills.length} skills</div>
-                                </div>
-                              </div>
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedSkillType(skillType.id);
-                                    setSkillDialog(true);
-                                  }}
-                                >
-                                  <Plus className="mr-2 h-3 w-3" />
-                                  Add Skill
-                                </Button>
-                                <Button variant="ghost" size="sm">
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm"
-                                  onClick={() => handleDelete("skillType", skillType.id)}
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                              </div>
-                            </div>
-
-                            {/* Skills */}
-                            {skillType.expanded && skillType.skills.length > 0 && (
-                              <div className="ml-10 border-t">
-                                {skillType.skills.map((skill) => (
-                                  <div key={skill.id} className="flex items-center justify-between p-3 hover:bg-muted/30 transition-colors border-b last:border-b-0">
+                                  <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
+                                      {isExpanded ? <ChevronDown className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+                                      {getCategoryIcon(category)}
                                       <div>
-                                        <div className="font-medium text-sm">{skill.name}</div>
-                                        <div className="text-xs text-muted-foreground">{skill.description}</div>
+                                        <CardTitle className="text-lg">{category}</CardTitle>
+                                        <CardDescription className="mt-1">
+                                          {categoryTypes.length} types • {categoryTypes.reduce((sum, t) => sum + t.skills.length, 0)} skills
+                                        </CardDescription>
                                       </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                      {skill.difficulty && (
-                                        <Badge variant="outline" className="text-xs">
-                                          {skill.difficulty}
-                                        </Badge>
-                                      )}
-                                      <Button variant="ghost" size="sm">
-                                        <Edit className="h-3 w-3" />
-                                      </Button>
-                                      <Button variant="ghost" size="sm">
-                                        <Trash2 className="h-3 w-3 text-destructive" />
-                                      </Button>
-                                    </div>
+                                    <Badge className={getCategoryColor(category)}>
+                                      {category.split(' ')[0]}
+                                    </Badge>
                                   </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                                </CardHeader>
+
+                                {isExpanded && (
+                                  <CardContent className="pt-4">
+                                    {categoryTypes.length > 0 ? (
+                                      <div className="space-y-3 pl-6">
+                                        {categoryTypes.map((skillType) => (
+                                          <Card key={skillType.id} className="border shadow-sm">
+                                            <CardHeader className="pb-3 cursor-pointer hover:bg-accent/30 transition-colors" onClick={() => toggleSkillType(skillType.id)}>
+                                              <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2 flex-1">
+                                                  {skillType.expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                                  <Folder className={`h-4 w-4 ${skillType.expanded ? 'text-primary' : 'text-muted-foreground'}`} />
+                                                  <div>
+                                                    <CardTitle className="text-base">{skillType.typeName}</CardTitle>
+                                                    <CardDescription className="text-xs">{skillType.skills.length} skills</CardDescription>
+                                                  </div>
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                  <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={(e) => {
+                                                      e.stopPropagation();
+                                                      setSelectedSkillType(skillType.id);
+                                                      setSkillDialog(true);
+                                                    }}
+                                                  >
+                                                    <Plus className="mr-1 h-3 w-3" />
+                                                    Add
+                                                  </Button>
+                                                  <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                                                    <Edit className="h-3 w-3" />
+                                                  </Button>
+                                                  <Button 
+                                                    variant="ghost" 
+                                                    size="sm" 
+                                                    onClick={(e) => {
+                                                      e.stopPropagation();
+                                                      handleDelete("skillType", skillType.id);
+                                                    }}
+                                                  >
+                                                    <Trash2 className="h-3 w-3 text-destructive" />
+                                                  </Button>
+                                                </div>
+                                              </div>
+                                            </CardHeader>
+
+                                            {skillType.expanded && (
+                                              <CardContent className="pt-0">
+                                                {skillType.skills.length > 0 ? (
+                                                  <div className="space-y-2 pl-6">
+                                                    {skillType.skills.map((skill) => (
+                                                      <div key={skill.id} className="flex items-center justify-between p-2 rounded-md border bg-card hover:bg-accent/20 transition-colors">
+                                                        <div className="flex items-center gap-2">
+                                                          <FileText className="h-4 w-4 text-muted-foreground" />
+                                                          <div>
+                                                            <p className="text-sm font-medium">{skill.name}</p>
+                                                            <p className="text-xs text-muted-foreground">{skill.description}</p>
+                                                          </div>
+                                                        </div>
+                                                        <div className="flex items-center gap-1">
+                                                          <Button variant="ghost" size="sm">
+                                                            <Edit className="h-3 w-3" />
+                                                          </Button>
+                                                          <Button variant="ghost" size="sm">
+                                                            <Trash2 className="h-3 w-3 text-destructive" />
+                                                          </Button>
+                                                        </div>
+                                                      </div>
+                                                    ))}
+                                                  </div>
+                                                ) : (
+                                                  <p className="text-xs text-muted-foreground text-center py-3 pl-6">No skills yet</p>
+                                                )}
+                                              </CardContent>
+                                            )}
+                                          </Card>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <p className="text-sm text-muted-foreground text-center py-4">No skill types in this category</p>
+                                    )}
+                                  </CardContent>
+                                )}
+                              </Card>
+                            );
+                          })}
                       </div>
                     )}
                   </CardContent>
@@ -863,10 +950,10 @@ const MasterData = () => {
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                       <div className="grid gap-2">
-                        <Label htmlFor="skill-name">Skill Name</Label>
+                        <Label htmlFor="skill-name">Skill Name *</Label>
                         <Input 
                           id="skill-name" 
-                          placeholder="e.g., Java" 
+                          placeholder="e.g., JavaScript" 
                           value={skillForm.name}
                           onChange={(e) => setSkillForm({...skillForm, name: e.target.value})}
                         />
@@ -875,27 +962,10 @@ const MasterData = () => {
                         <Label htmlFor="skill-desc">Description</Label>
                         <Textarea 
                           id="skill-desc" 
-                          placeholder="Brief description" 
+                          placeholder="Brief description of this skill" 
                           value={skillForm.description}
                           onChange={(e) => setSkillForm({...skillForm, description: e.target.value})}
                         />
-                      </div>
-                      <div className="grid gap-2">
-                        <Label htmlFor="skill-difficulty">Difficulty Level (optional)</Label>
-                        <Select 
-                          value={skillForm.difficulty} 
-                          onValueChange={(value) => setSkillForm({...skillForm, difficulty: value})}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select difficulty" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Easy">Easy</SelectItem>
-                            <SelectItem value="Medium">Medium</SelectItem>
-                            <SelectItem value="Hard">Hard</SelectItem>
-                            <SelectItem value="Expert">Expert</SelectItem>
-                          </SelectContent>
-                        </Select>
                       </div>
                     </div>
                     <DialogFooter>

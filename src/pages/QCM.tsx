@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -11,24 +11,85 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Edit, Trash2, Copy, Upload, FileText, Clock, TrendingUp } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Plus, Search, Edit, Trash2, Copy, Upload, FileText, Clock, TrendingUp, Image as ImageIcon, X } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 const QCM = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [questionImage, setQuestionImage] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const questions = [
-    { id: 1, title: "What is React?", domain: "Computer Science", difficulty: "Easy", language: "EN", used: 12, created: "2024-01-15" },
-    { id: 2, title: "Explain async/await", domain: "Programming", difficulty: "Medium", language: "EN", used: 8, created: "2024-01-20" },
-    { id: 3, title: "What is polymorphism?", domain: "OOP Concepts", difficulty: "Hard", language: "EN", used: 5, created: "2024-02-01" },
+    { id: 1, title: "What is React?", domain: "Computer Science", difficulty: "Easy", language: "EN", used: 12, created: "2024-01-15", image: null },
+    { id: 2, title: "Explain async/await", domain: "Programming", difficulty: "Medium", language: "EN", used: 8, created: "2024-01-20", image: null },
+    { id: 3, title: "What is polymorphism?", domain: "OOP Concepts", difficulty: "Hard", language: "EN", used: 5, created: "2024-02-01", image: null },
   ];
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a JPG, PNG, or WEBP image.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Image must be less than 5MB.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Simulate upload with progress
+    setIsUploading(true);
+    setUploadProgress(0);
+    
+    const reader = new FileReader();
+    reader.onloadstart = () => setUploadProgress(20);
+    reader.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const progress = 20 + (e.loaded / e.total) * 60;
+        setUploadProgress(progress);
+      }
+    };
+    reader.onload = (e) => {
+      setUploadProgress(100);
+      setTimeout(() => {
+        setQuestionImage(e.target?.result as string);
+        setIsUploading(false);
+        setUploadProgress(0);
+      }, 300);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = () => {
+    setQuestionImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const handleCreateQuestion = () => {
     toast({
       title: "Question created",
       description: "Your question has been saved successfully.",
     });
+    setQuestionImage(null);
     setIsCreateDialogOpen(false);
   };
 
@@ -75,6 +136,53 @@ const QCM = () => {
                           placeholder="Enter your question here..." 
                           className="min-h-[100px]"
                         />
+                      </div>
+
+                      <div className="grid gap-2">
+                        <Label htmlFor="image">Upload Image (optional)</Label>
+                        <div className="space-y-3">
+                          {!questionImage ? (
+                            <div className="border-2 border-dashed rounded-lg p-6 text-center hover:border-primary/50 transition-colors">
+                              <input
+                                ref={fileInputRef}
+                                type="file"
+                                id="image"
+                                accept="image/jpeg,image/jpg,image/png,image/webp"
+                                onChange={handleImageUpload}
+                                className="hidden"
+                              />
+                              <label htmlFor="image" className="cursor-pointer flex flex-col items-center">
+                                <ImageIcon className="h-10 w-10 text-muted-foreground mb-2" />
+                                <p className="text-sm font-medium mb-1">Click to upload image</p>
+                                <p className="text-xs text-muted-foreground">JPG, PNG, WEBP (max 5MB)</p>
+                              </label>
+                            </div>
+                          ) : (
+                            <div className="relative border rounded-lg overflow-hidden">
+                              <img 
+                                src={questionImage} 
+                                alt="Question illustration" 
+                                className="w-full h-48 object-cover"
+                              />
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                className="absolute top-2 right-2"
+                                onClick={handleRemoveImage}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          )}
+                          
+                          {isUploading && (
+                            <div className="space-y-2">
+                              <Progress value={uploadProgress} className="h-2" />
+                              <p className="text-xs text-muted-foreground text-center">Uploading... {Math.round(uploadProgress)}%</p>
+                            </div>
+                          )}
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-4">
@@ -285,6 +393,7 @@ const QCM = () => {
                     <Table>
                       <TableHeader>
                         <TableRow>
+                          <TableHead className="w-12"></TableHead>
                           <TableHead>Question</TableHead>
                           <TableHead>Domain</TableHead>
                           <TableHead>Difficulty</TableHead>
@@ -297,7 +406,18 @@ const QCM = () => {
                       <TableBody>
                         {questions.map((question) => (
                           <TableRow key={question.id}>
-                            <TableCell className="font-medium max-w-xs truncate">{question.title}</TableCell>
+                            <TableCell>
+                              {question.image && (
+                                <div className="w-10 h-10 rounded overflow-hidden border">
+                                  <img src={question.image} alt="" className="w-full h-full object-cover" />
+                                </div>
+                              )}
+                            </TableCell>
+                            <TableCell className="font-medium max-w-xs truncate">
+                              <div className="flex items-center gap-2">
+                                {question.title}
+                              </div>
+                            </TableCell>
                             <TableCell>{question.domain}</TableCell>
                             <TableCell>
                               <Badge variant={
