@@ -47,8 +47,6 @@ const TestBuilder = () => {
   // Step 1 - Basic Info
   const [testName, setTestName] = useState("");
   const [description, setDescription] = useState("");
-  const [approach, setApproach] = useState("Professional");
-  const [testType, setTestType] = useState("Certification");
 
   // Step 2 - Questions
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,6 +69,18 @@ const TestBuilder = () => {
   const [passingScore, setPassingScore] = useState([70]);
   const [belowPassingMessage, setBelowPassingMessage] = useState("");
   const [abovePassingMessage, setAbovePassingMessage] = useState("");
+  
+  // Certificate Settings
+  const [generateCertificate, setGenerateCertificate] = useState(false);
+  const [certificateTemplate, setCertificateTemplate] = useState("");
+
+  // Mock certificate templates from Master Data
+  const certificateTemplates = [
+    { id: "1", title: "Professional Certification (EN)", language: "EN" },
+    { id: "2", title: "Academic Achievement (EN)", language: "EN" },
+    { id: "3", title: "Certification Professionnelle (FR)", language: "FR" },
+    { id: "4", title: "شهادة احترافية (AR)", language: "AR" },
+  ];
 
   // Anti-Fraud (Recruitment Tests Only)
   const [lockIP, setLockIP] = useState(false);
@@ -146,6 +156,13 @@ const TestBuilder = () => {
       description: `"${testName}" is now available for sessions`,
     });
     navigate("/tests");
+  };
+
+  const handleSaveParameters = () => {
+    toast({
+      title: "Test parameters updated successfully",
+      description: "All settings have been saved",
+    });
   };
 
   const getDifficultyColor = (difficulty: string) => {
@@ -254,54 +271,6 @@ const TestBuilder = () => {
                           onChange={(e) => setDescription(e.target.value)}
                           rows={4}
                         />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Approach *</Label>
-                        <RadioGroup value={approach} onValueChange={setApproach}>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Professional" id="professional" />
-                            <Label htmlFor="professional" className="font-normal cursor-pointer">
-                              Professional - For workplace skills assessment
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Education" id="education" />
-                            <Label htmlFor="education" className="font-normal cursor-pointer">
-                              Education - For academic evaluation
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Recruitment" id="recruitment" />
-                            <Label htmlFor="recruitment" className="font-normal cursor-pointer">
-                              Recruitment - For candidate screening
-                            </Label>
-                          </div>
-                        </RadioGroup>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label>Test Type *</Label>
-                        <RadioGroup value={testType} onValueChange={setTestType}>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Certification" id="certification" />
-                            <Label htmlFor="certification" className="font-normal cursor-pointer">
-                              Certification
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Assessment" id="assessment" />
-                            <Label htmlFor="assessment" className="font-normal cursor-pointer">
-                              Assessment
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Quiz" id="quiz" />
-                            <Label htmlFor="quiz" className="font-normal cursor-pointer">
-                              Quiz
-                            </Label>
-                          </div>
-                        </RadioGroup>
                       </div>
                     </div>
                   </div>
@@ -757,6 +726,55 @@ const TestBuilder = () => {
 
                     <Separator />
 
+                    {/* Certificate Settings */}
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="font-semibold">Certificate Settings</h3>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Configure certificate generation for successful participants
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label>Generate Certificate</Label>
+                          <p className="text-sm text-muted-foreground">
+                            Issue certificates to participants who pass this test
+                          </p>
+                        </div>
+                        <Switch checked={generateCertificate} onCheckedChange={setGenerateCertificate} />
+                      </div>
+
+                      {generateCertificate && (
+                        <div className="space-y-2 ml-6">
+                          <Label htmlFor="certificateTemplate">Certificate Template *</Label>
+                          {certificateTemplates.length > 0 ? (
+                            <Select value={certificateTemplate} onValueChange={setCertificateTemplate}>
+                              <SelectTrigger id="certificateTemplate">
+                                <SelectValue placeholder="Select a certificate template" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {certificateTemplates.map((template) => (
+                                  <SelectItem key={template.id} value={template.id}>
+                                    {template.title}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/50">
+                              <AlertCircle className="h-4 w-4 text-muted-foreground" />
+                              <p className="text-sm text-muted-foreground">
+                                Please create a certificate template in Master Data first.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <Separator />
+
                     <div className="space-y-4">
                       <h3 className="font-semibold">Display Settings</h3>
                       
@@ -896,12 +914,10 @@ const TestBuilder = () => {
                                 <span className="font-medium">{testName || "Not set"}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-muted-foreground">Approach:</span>
-                                <Badge variant="secondary">{approach}</Badge>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-muted-foreground">Type:</span>
-                                <Badge variant="outline">{testType}</Badge>
+                                <span className="text-muted-foreground">Description:</span>
+                                <span className="font-medium text-right max-w-xs truncate">
+                                  {description || "Not set"}
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -930,6 +946,7 @@ const TestBuilder = () => {
                         <div>
                           <h4 className="font-semibold mb-2">Active Settings</h4>
                           <div className="grid md:grid-cols-2 gap-2 text-sm">
+                            {generateCertificate && <Badge variant="secondary">Certificate Enabled</Badge>}
                             {showScoreImmediately && <Badge variant="secondary">Show Score Immediately</Badge>}
                             {showCorrectAnswers && <Badge variant="secondary">Show Correct Answers</Badge>}
                             {randomizeQuestions && <Badge variant="secondary">Randomize Questions</Badge>}
