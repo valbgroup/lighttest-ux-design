@@ -43,6 +43,9 @@ const SessionBuilder = () => {
   const [sessionDescription, setSessionDescription] = useState("");
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [permanentSession, setPermanentSession] = useState(false);
   const [timezone, setTimezone] = useState("UTC+1");
   const [globalDuration, setGlobalDuration] = useState("");
   const [mode, setMode] = useState("Public");
@@ -94,11 +97,45 @@ const SessionBuilder = () => {
   const totalDuration = selectedTests.reduce((sum, test) => sum + test.duration, 0);
 
   const handlePublish = () => {
+    // Validate end date/time if not permanent
+    if (!permanentSession && (!endDate || !endTime)) {
+      toast({
+        title: "Validation Error",
+        description: "End date and time are required for non-permanent sessions",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate end time is after start time
+    if (!permanentSession && startDate && startTime && endDate && endTime) {
+      const start = new Date(`${startDate}T${startTime}`);
+      const end = new Date(`${endDate}T${endTime}`);
+      if (end <= start) {
+        toast({
+          title: "Validation Error",
+          description: "End date and time must be after start date and time",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    const message = permanentSession 
+      ? "Permanent session active — no expiration date." 
+      : `"${sessionName}" has been scheduled`;
+
     toast({
       title: "Session created successfully",
-      description: `"${sessionName}" has been scheduled`,
+      description: message,
     });
-    navigate("/tests");
+    
+    // Navigate back to appropriate session management page
+    if (isRecruitmentSession) {
+      navigate("/tests/recruitment/sessions");
+    } else {
+      navigate("/tests/standard/sessions");
+    }
   };
 
   return (
@@ -114,7 +151,13 @@ const SessionBuilder = () => {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/tests">Test Management</BreadcrumbLink>
+                  <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink href={isRecruitmentSession ? "/tests/recruitment/sessions" : "/tests/standard/sessions"}>
+                    {isRecruitmentSession ? "Recruitment" : "Standard"} Sessions
+                  </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
@@ -129,9 +172,9 @@ const SessionBuilder = () => {
                 <h1 className="text-3xl font-bold text-foreground">Session Builder</h1>
                 <p className="text-muted-foreground mt-1">Create a multi-test session group</p>
               </div>
-              <Button variant="outline" onClick={() => navigate("/tests")}>
+              <Button variant="outline" onClick={() => navigate(isRecruitmentSession ? "/tests/recruitment/sessions" : "/tests/standard/sessions")}>
                 <ChevronLeft className="mr-2 h-4 w-4" />
-                Back to Tests
+                Back to Sessions
               </Button>
             </div>
 
@@ -314,6 +357,46 @@ const SessionBuilder = () => {
                         />
                       </div>
                     </div>
+
+                    <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="permanentSession" className="font-medium">Permanent Session</Label>
+                        <p className="text-sm text-muted-foreground">
+                          Permanent sessions remain open indefinitely until manually deactivated
+                        </p>
+                      </div>
+                      <Switch 
+                        id="permanentSession"
+                        checked={permanentSession} 
+                        onCheckedChange={setPermanentSession} 
+                      />
+                    </div>
+
+                    {!permanentSession && (
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="endDate">End Date *</Label>
+                          <Input
+                            id="endDate"
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            min={startDate}
+                          />
+                          <p className="text-xs text-muted-foreground">Sessions close automatically at the defined end time</p>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="endTime">End Time *</Label>
+                          <Input
+                            id="endTime"
+                            type="time"
+                            value={endTime}
+                            onChange={(e) => setEndTime(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    )}
 
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
@@ -530,7 +613,13 @@ const SessionBuilder = () => {
                       <Button 
                         onClick={handlePublish}
                         className="flex-1"
-                        disabled={!sessionName || selectedTests.length === 0 || !startDate || !startTime}
+                        disabled={
+                          !sessionName || 
+                          selectedTests.length === 0 || 
+                          !startDate || 
+                          !startTime ||
+                          (!permanentSession && (!endDate || !endTime))
+                        }
                       >
                         <Send className="mr-2 h-4 w-4" />
                         Create Session

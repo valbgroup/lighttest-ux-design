@@ -9,12 +9,10 @@ import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
 import MasterData from "./pages/MasterData";
 import QCM from "./pages/QCM";
-import Tests from "./pages/Tests";
 import TestBuilder from "./pages/TestBuilder";
 import SessionBuilder from "./pages/SessionBuilder";
 import SessionMonitoring from "./pages/SessionMonitoring";
 import SessionArchive from "./pages/SessionArchive";
-import Sessions from "./pages/Sessions";
 import StandardTestManagement from "./pages/StandardTestManagement";
 import StandardSessionManagement from "./pages/StandardSessionManagement";
 import RecruitmentTestManagement from "./pages/RecruitmentTestManagement";
@@ -39,7 +37,6 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/master-data" element={<MasterData />} />
             <Route path="/qcm" element={<QCM />} />
-            <Route path="/tests" element={<Tests />} />
             <Route path="/tests/standard" element={<StandardTestManagement />} />
             <Route path="/tests/recruitment" element={<RecruitmentTestManagement />} />
             <Route path="/tests/builder" element={<TestBuilder />} />
@@ -48,7 +45,6 @@ const App = () => (
             <Route path="/tests/session-builder" element={<SessionBuilder />} />
             <Route path="/tests/monitoring" element={<SessionMonitoring />} />
             <Route path="/tests/archive" element={<SessionArchive />} />
-            <Route path="/sessions" element={<Sessions />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/participants" element={<Participants />} />
             <Route path="/settings" element={<Settings />} />
