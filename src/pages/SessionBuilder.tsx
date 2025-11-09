@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,10 @@ interface Test {
 const SessionBuilder = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const sessionTypeParam = searchParams.get("type"); // 'standard' or 'recruitment'
+  const isRecruitmentSession = sessionTypeParam === "recruitment";
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTests, setSelectedTests] = useState<Test[]>([]);
   
@@ -376,60 +380,63 @@ const SessionBuilder = () => {
                   </CardContent>
                 </Card>
 
-                {/* Anti-Fraud Settings */}
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-center gap-2">
-                      <Shield className="h-5 w-5 text-primary" />
-                      <CardTitle>Anti-Fraud Settings</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label className="flex items-center gap-2">
-                          <Lock className="h-4 w-4" />
-                          Lock IP Address
-                        </Label>
-                        <p className="text-sm text-muted-foreground">Prevent IP switching during test</p>
+                {/* Anti-Fraud Settings - Recruitment Sessions Only */}
+                {isRecruitmentSession && (
+                  <Card>
+                    <CardHeader>
+                      <div className="flex items-center gap-2">
+                        <Shield className="h-5 w-5 text-primary" />
+                        <CardTitle>Anti-Fraud Settings</CardTitle>
                       </div>
-                      <Switch checked={lockIP} onCheckedChange={setLockIP} />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label className="flex items-center gap-2">
-                          <Lock className="h-4 w-4" />
-                          Lock Device
-                        </Label>
-                        <p className="text-sm text-muted-foreground">Bind session to device fingerprint</p>
+                      <CardDescription>Additional security controls for recruitment sessions</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label className="flex items-center gap-2">
+                            <Lock className="h-4 w-4" />
+                            Lock IP Address
+                          </Label>
+                          <p className="text-sm text-muted-foreground">Prevent IP switching during test</p>
+                        </div>
+                        <Switch checked={lockIP} onCheckedChange={setLockIP} />
                       </div>
-                      <Switch checked={lockDevice} onCheckedChange={setLockDevice} />
-                    </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="maxSessions">Max Sessions Per User</Label>
-                      <Input
-                        id="maxSessions"
-                        type="number"
-                        value={maxSessionsPerUser}
-                        onChange={(e) => setMaxSessionsPerUser(e.target.value)}
-                        className="w-full"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label className="flex items-center gap-2">
-                          <Shield className="h-4 w-4" />
-                          Enable Proctoring
-                        </Label>
-                        <p className="text-sm text-muted-foreground">Camera and screen monitoring (coming soon)</p>
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label className="flex items-center gap-2">
+                            <Lock className="h-4 w-4" />
+                            Lock Device
+                          </Label>
+                          <p className="text-sm text-muted-foreground">Bind session to device fingerprint</p>
+                        </div>
+                        <Switch checked={lockDevice} onCheckedChange={setLockDevice} />
                       </div>
-                      <Switch checked={proctoring} onCheckedChange={setProctoring} disabled />
-                    </div>
-                  </CardContent>
-                </Card>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="maxSessions">Max Sessions Per User</Label>
+                        <Input
+                          id="maxSessions"
+                          type="number"
+                          value={maxSessionsPerUser}
+                          onChange={(e) => setMaxSessionsPerUser(e.target.value)}
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <Label className="flex items-center gap-2">
+                            <Shield className="h-4 w-4" />
+                            Enable Proctoring
+                          </Label>
+                          <p className="text-sm text-muted-foreground">Camera and screen monitoring (coming soon)</p>
+                        </div>
+                        <Switch checked={proctoring} onCheckedChange={setProctoring} disabled />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
                 {/* Notification Settings */}
                 <Card>

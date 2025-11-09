@@ -724,56 +724,58 @@ const TestBuilder = () => {
                       </div>
                     </div>
 
-                    <Separator />
+                    {/* Certificate Settings - Standard Tests Only */}
+                    {!isRecruitmentTest && (
+                      <>
+                        <Separator />
+                        <div className="space-y-4">
+                          <div>
+                            <h3 className="font-semibold">Certificate Settings</h3>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              Configure certificate generation for successful participants
+                            </p>
+                          </div>
 
-                    {/* Certificate Settings */}
-                    <div className="space-y-4">
-                      <div>
-                        <h3 className="font-semibold">Certificate Settings</h3>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Configure certificate generation for successful participants
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <Label>Generate Certificate</Label>
-                          <p className="text-sm text-muted-foreground">
-                            Issue certificates to participants who pass this test
-                          </p>
-                        </div>
-                        <Switch checked={generateCertificate} onCheckedChange={setGenerateCertificate} />
-                      </div>
-
-                      {generateCertificate && (
-                        <div className="space-y-2 ml-6">
-                          <Label htmlFor="certificateTemplate">Certificate Template *</Label>
-                          {certificateTemplates.length > 0 ? (
-                            <Select value={certificateTemplate} onValueChange={setCertificateTemplate}>
-                              <SelectTrigger id="certificateTemplate">
-                                <SelectValue placeholder="Select a certificate template" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {certificateTemplates.map((template) => (
-                                  <SelectItem key={template.id} value={template.id}>
-                                    {template.title}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          ) : (
-                            <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/50">
-                              <AlertCircle className="h-4 w-4 text-muted-foreground" />
+                          <div className="flex items-center justify-between">
+                            <div className="space-y-0.5">
+                              <Label>Generate Certificate</Label>
                               <p className="text-sm text-muted-foreground">
-                                Please create a certificate template in Master Data first.
+                                Issue certificates to participants who pass this test
                               </p>
+                            </div>
+                            <Switch checked={generateCertificate} onCheckedChange={setGenerateCertificate} />
+                          </div>
+
+                          {generateCertificate && (
+                            <div className="space-y-2 ml-6">
+                              <Label htmlFor="certificateTemplate">Certificate Template *</Label>
+                              {certificateTemplates.length > 0 ? (
+                                <Select value={certificateTemplate} onValueChange={setCertificateTemplate}>
+                                  <SelectTrigger id="certificateTemplate">
+                                    <SelectValue placeholder="Select a certificate template" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {certificateTemplates.map((template) => (
+                                      <SelectItem key={template.id} value={template.id}>
+                                        {template.title}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              ) : (
+                                <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/50">
+                                  <AlertCircle className="h-4 w-4 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">
+                                    Please create a certificate template in Master Data first.
+                                  </p>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
-                      )}
-                    </div>
-
-                    <Separator />
+                        <Separator />
+                      </>
+                    )}
 
                     <div className="space-y-4">
                       <h3 className="font-semibold">Display Settings</h3>

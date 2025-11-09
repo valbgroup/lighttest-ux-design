@@ -2,17 +2,14 @@ import { useState } from "react";
 import { 
   LayoutDashboard, 
   BookOpen, 
-  ClipboardList, 
   BarChart3, 
   Settings,
   Database,
   Users,
   GraduationCap,
   Briefcase,
-  FileText,
-  CalendarDays,
-  Activity,
-  Archive,
+  TestTube,
+  CalendarClock,
   ChevronDown
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
@@ -93,67 +90,20 @@ export const Sidebar = () => {
               )}
               activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
             >
-              <FileText className="h-4 w-4 flex-shrink-0" />
-              <span>Test List</span>
+              <TestTube className="h-4 w-4 flex-shrink-0" />
+              <span>Test Management</span>
             </NavLink>
             <NavLink
-              to="/tests/builder?type=standard"
+              to="/tests/standard/sessions"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
               activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
             >
-              <ClipboardList className="h-4 w-4 flex-shrink-0" />
-              <span>Create Test</span>
+              <CalendarClock className="h-4 w-4 flex-shrink-0" />
+              <span>Session Management</span>
             </NavLink>
-            <div className="pl-2 border-l-2 border-border ml-2 mt-1 space-y-1">
-              <NavLink
-                to="/tests/standard/sessions"
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                  "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-                activeClassName="bg-primary/10 text-primary"
-              >
-                <CalendarDays className="h-3.5 w-3.5" />
-                <span>Session List</span>
-              </NavLink>
-              <NavLink
-                to="/tests/session-builder?type=standard"
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                  "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-                activeClassName="bg-primary/10 text-primary"
-              >
-                <CalendarDays className="h-3.5 w-3.5" />
-                <span>Create Session</span>
-              </NavLink>
-              <NavLink
-                to="/tests/monitoring?type=standard"
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                  "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-                activeClassName="bg-primary/10 text-primary"
-              >
-                <Activity className="h-3.5 w-3.5" />
-                <span>Live Monitoring</span>
-                <Badge variant="destructive" className="ml-auto text-[10px] h-4 px-1">Live</Badge>
-              </NavLink>
-              <NavLink
-                to="/tests/archive?type=standard"
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                  "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-                activeClassName="bg-primary/10 text-primary"
-              >
-                <Archive className="h-3.5 w-3.5" />
-                <span>Archive</span>
-              </NavLink>
-            </div>
           </CollapsibleContent>
         </Collapsible>
 
@@ -180,66 +130,20 @@ export const Sidebar = () => {
                 )}
                 activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
               >
-                <FileText className="h-4 w-4 flex-shrink-0" />
-                <span>Test List</span>
+                <TestTube className="h-4 w-4 flex-shrink-0" />
+                <span>Test Management</span>
               </NavLink>
               <NavLink
-                to="/tests/builder?type=recruitment"
+                to="/tests/recruitment/sessions"
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                   "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
                 activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
               >
-                <ClipboardList className="h-4 w-4 flex-shrink-0" />
-                <span>Create Test</span>
+                <CalendarClock className="h-4 w-4 flex-shrink-0" />
+                <span>Session Management</span>
               </NavLink>
-              <div className="pl-2 border-l-2 border-border ml-2 mt-1 space-y-1">
-                <NavLink
-                  to="/tests/recruitment/sessions"
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                    "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                  activeClassName="bg-primary/10 text-primary"
-                >
-                  <CalendarDays className="h-3.5 w-3.5" />
-                  <span>Session List</span>
-                </NavLink>
-                <NavLink
-                  to="/tests/session-builder?type=recruitment"
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                    "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                  activeClassName="bg-primary/10 text-primary"
-                >
-                  <CalendarDays className="h-3.5 w-3.5" />
-                  <span>Create Session</span>
-                </NavLink>
-                <NavLink
-                  to="/tests/monitoring?type=recruitment"
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                    "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                  activeClassName="bg-primary/10 text-primary"
-                >
-                  <Activity className="h-3.5 w-3.5" />
-                  <span>Live Monitoring</span>
-                </NavLink>
-                <NavLink
-                  to="/tests/archive?type=recruitment"
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-all",
-                    "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                  activeClassName="bg-primary/10 text-primary"
-                >
-                  <Archive className="h-3.5 w-3.5" />
-                  <span>Archive</span>
-                </NavLink>
-              </div>
             </CollapsibleContent>
           </Collapsible>
         )}
@@ -287,7 +191,7 @@ export const Sidebar = () => {
       {/* Footer */}
       <div className="border-t p-4">
         <div className="rounded-lg bg-muted/50 p-3">
-          <p className="text-xs font-medium text-foreground">LightTest v2.0</p>
+          <p className="text-xs font-medium text-foreground">LightTest v2.4</p>
           <p className="text-xs text-muted-foreground mt-1">Powered by LightX</p>
         </div>
       </div>
