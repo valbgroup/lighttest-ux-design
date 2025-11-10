@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -55,11 +53,7 @@ export default function RecruitmentSessionManagement() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      <div className="flex flex-1">
-        <Sidebar />
-        <main className="flex-1 p-6 overflow-auto">
+    <main className="flex-1 p-6 overflow-auto">
           {/* Breadcrumb */}
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
@@ -288,8 +282,6 @@ export default function RecruitmentSessionManagement() {
               </Card>
             </TabsContent>
           </Tabs>
-        </main>
-      </div>
-    </div>
+    </main>
   );
 }

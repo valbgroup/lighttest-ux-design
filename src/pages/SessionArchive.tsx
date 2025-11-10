@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -129,13 +127,7 @@ const SessionArchive = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      
-      <div className="flex flex-1">
-        <Sidebar />
-        
-        <main className="flex-1 p-6">
+    <main className="flex-1 p-6">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Breadcrumb */}
             <Breadcrumb>
@@ -343,185 +335,13 @@ const SessionArchive = () => {
               </CardContent>
             </Card>
           </div>
+
+          {/* Session Details Dialog */}
+          <Dialog open={!!selectedSession} onOpenChange={() => setSelectedSession(null)}>
+...
+          </Dialog>
         </main>
-      </div>
-
-      {/* Session Details Dialog */}
-      <Dialog open={!!selectedSession} onOpenChange={() => setSelectedSession(null)}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{selectedSession?.name}</DialogTitle>
-            <DialogDescription>
-              Session held on {selectedSession?.date} • {selectedSession?.duration}
-            </DialogDescription>
-          </DialogHeader>
-          
-          {selectedSession && (
-            <Tabs defaultValue="participants" className="w-full">
-              <TabsList>
-                <TabsTrigger value="participants">Participants</TabsTrigger>
-                <TabsTrigger value="statistics">Statistics</TabsTrigger>
-                <TabsTrigger value="tests">Tests</TabsTrigger>
-              </TabsList>
-
-              {/* Participants Tab */}
-              <TabsContent value="participants" className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className="font-semibold">Participant Results</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {selectedSession.completed} of {selectedSession.participants} completed
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleExport("PDF", selectedSession.id)}>
-                      <FileText className="mr-2 h-4 w-4" />
-                      Export PDF
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleExport("Excel", selectedSession.id)}>
-                      <FileSpreadsheet className="mr-2 h-4 w-4" />
-                      Export Excel
-                    </Button>
-                  </div>
-                </div>
-
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Score</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Duration</TableHead>
-                      <TableHead>Time Range</TableHead>
-                      <TableHead>Anomalies</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {participantResults.map((participant) => (
-                      <TableRow key={participant.id}>
-                        <TableCell className="font-medium">{participant.name}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{participant.email}</TableCell>
-                        <TableCell>
-                          <Badge variant={participant.passed ? "default" : "secondary"}>
-                            {participant.score}%
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {participant.passed ? (
-                            <div className="flex items-center gap-1 text-green-600">
-                              <CheckCircle className="h-4 w-4" />
-                              <span className="text-sm font-medium">Passed</span>
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-1 text-red-600">
-                              <XCircle className="h-4 w-4" />
-                              <span className="text-sm font-medium">Failed</span>
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <span className="font-mono text-sm">{participant.duration}</span>
-                        </TableCell>
-                        <TableCell>
-                          <div className="text-xs text-muted-foreground">
-                            {participant.startTime} - {participant.endTime}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {participant.anomalies > 0 ? (
-                            <Badge variant="destructive">{participant.anomalies}</Badge>
-                          ) : (
-                            <span className="text-muted-foreground">-</span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TabsContent>
-
-              {/* Statistics Tab */}
-              <TabsContent value="statistics" className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Performance Summary</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Average Score</span>
-                        <span className="font-semibold">{selectedSession.avgScore}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Pass Rate</span>
-                        <span className="font-semibold">{selectedSession.passRate}%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Completion Rate</span>
-                        <span className="font-semibold">
-                          {Math.round((selectedSession.completed / selectedSession.participants) * 100)}%
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total Participants</span>
-                        <span className="font-semibold">{selectedSession.participants}</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Score Distribution</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">90-100%</span>
-                        <Badge variant="default">2 participants</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">80-89%</span>
-                        <Badge variant="default">3 participants</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">70-79%</span>
-                        <Badge variant="secondary">1 participant</Badge>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Below 70%</span>
-                        <Badge variant="secondary">1 participant</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
-
-              {/* Tests Tab */}
-              <TabsContent value="tests" className="space-y-4">
-                <div className="space-y-3">
-                  {selectedSession.tests.map((test, index) => (
-                    <Card key={index}>
-                      <CardHeader>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">
-                            {index + 1}
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">{test}</CardTitle>
-                            <CardDescription>Average score: 82%</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  ))}
-                </div>
-              </TabsContent>
-            </Tabs>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-};
+      );
+    };
 
 export default SessionArchive;

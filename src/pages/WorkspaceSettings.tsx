@@ -1,5 +1,3 @@
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,13 +43,7 @@ const WorkspaceSettings = () => {
   const remainingDays = Math.ceil((new Date(subscriptionEndDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      
-      <div className="flex flex-1">
-        <Sidebar />
-        
-        <main className="flex-1 p-6">
+    <main className="flex-1 p-6">
           <div className="max-w-4xl mx-auto space-y-6">
             {/* Breadcrumb */}
             <Breadcrumb>
@@ -276,9 +268,7 @@ const WorkspaceSettings = () => {
               <Button onClick={handleSave}>Save Changes</Button>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+    </main>
   );
 };
 

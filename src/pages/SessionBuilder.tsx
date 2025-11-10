@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -196,13 +194,7 @@ const SessionBuilder = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      
-      <div className="flex flex-1">
-        <Sidebar />
-        
-        <main className="flex-1 p-6">
+    <main className="flex-1 p-6">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Breadcrumb */}
             <Breadcrumb>
@@ -916,9 +908,7 @@ const SessionBuilder = () => {
             </div>
           </div>
         </main>
-      </div>
-    </div>
-  );
-};
+      );
+    };
 
 export default SessionBuilder;

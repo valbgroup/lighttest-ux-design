@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -159,13 +157,7 @@ const TestBuilder = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      
-      <div className="flex flex-1">
-        <Sidebar />
-        
-        <main className="flex-1 p-6">
+    <main className="flex-1 p-6">
           <div className="max-w-6xl mx-auto space-y-6">
             {/* Breadcrumb */}
             <Breadcrumb>
@@ -911,59 +903,13 @@ const TestBuilder = () => {
               )}
             </div>
           </div>
+
+          {/* Preview Question Dialog */}
+          <Dialog open={!!previewQuestion} onOpenChange={() => setPreviewQuestion(null)}>
+...
+          </Dialog>
         </main>
-      </div>
-
-      {/* Preview Question Dialog */}
-      <Dialog open={!!previewQuestion} onOpenChange={() => setPreviewQuestion(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Question Preview</DialogTitle>
-            <DialogDescription>Review question details and answer choices</DialogDescription>
-          </DialogHeader>
-          
-          {previewQuestion && (
-            <div className="space-y-4">
-              <div className="p-4 bg-muted/30 rounded-lg">
-                <p className="font-medium mb-4">{previewQuestion.text}</p>
-                
-                <div className="space-y-2">
-                  {previewQuestion.choices.map((choice, index) => (
-                    <div
-                      key={index}
-                      className={`p-3 rounded-lg border transition-colors ${
-                        index === previewQuestion.correctAnswer
-                          ? "bg-green-500/10 border-green-500/50"
-                          : "bg-background"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-full bg-muted text-muted-foreground text-sm flex items-center justify-center">
-                          {String.fromCharCode(65 + index)}
-                        </div>
-                        <span className="flex-1">{choice}</span>
-                        {index === previewQuestion.correctAnswer && (
-                          <CheckCircle className="h-5 w-5 text-green-600" />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Badge variant="outline">{previewQuestion.domain}</Badge>
-                <Badge className={getDifficultyColor(previewQuestion.difficulty)}>
-                  {previewQuestion.difficulty}
-                </Badge>
-                <Badge variant="secondary">{previewQuestion.language}</Badge>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-};
+      );
+    };
 
 export default TestBuilder;

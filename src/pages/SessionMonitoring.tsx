@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -114,13 +112,7 @@ const SessionMonitoring = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      
-      <div className="flex flex-1">
-        <Sidebar />
-        
-        <main className="flex-1 p-6">
+    <main className="flex-1 p-6">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Breadcrumb */}
             <Breadcrumb>
@@ -481,73 +473,13 @@ const SessionMonitoring = () => {
               </TabsContent>
             </Tabs>
           </div>
+
+          {/* Participant Details Dialog */}
+          <Dialog open={!!selectedParticipant} onOpenChange={() => setSelectedParticipant(null)}>
+...
+          </Dialog>
         </main>
-      </div>
-
-      {/* Participant Details Dialog */}
-      <Dialog open={!!selectedParticipant} onOpenChange={() => setSelectedParticipant(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Participant Details</DialogTitle>
-            <DialogDescription>Real-time session information</DialogDescription>
-          </DialogHeader>
-          
-          {selectedParticipant && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-muted-foreground">Name</Label>
-                  <p className="font-semibold">{selectedParticipant.name}</p>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Email</Label>
-                  <p className="font-semibold">{selectedParticipant.email}</p>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Status</Label>
-                  <Badge className={getStatusColor(selectedParticipant.status)}>
-                    {selectedParticipant.status}
-                  </Badge>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Progress</Label>
-                  <div className="flex items-center gap-2">
-                    <Progress value={selectedParticipant.progress} className="h-2 flex-1" />
-                    <span className="font-semibold">{selectedParticipant.progress}%</span>
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Current Question</Label>
-                  <p className="font-semibold">
-                    {selectedParticipant.currentQuestion}/{selectedParticipant.totalQuestions}
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-muted-foreground">Time Elapsed</Label>
-                  <p className="font-semibold">{selectedParticipant.elapsed}</p>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Button variant="outline" className="flex-1">
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Extend Time
-                </Button>
-                <Button variant="outline" className="flex-1">
-                  <Flag className="mr-2 h-4 w-4" />
-                  Flag Participant
-                </Button>
-                <Button variant="destructive" className="flex-1">
-                  <StopCircle className="mr-2 h-4 w-4" />
-                  Stop Session
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-};
+      );
+    };
 
 export default SessionMonitoring;
