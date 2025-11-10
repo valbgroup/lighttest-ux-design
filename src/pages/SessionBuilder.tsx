@@ -15,8 +15,9 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   ChevronLeft, Search, GripVertical, Trash2, Plus, Clock, 
   Users, Calendar, Lock, Shield, Mail, Bell, Save, Send,
-  FileText, Filter
+  FileText, Filter, AlertCircle
 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 interface Test {
@@ -59,6 +60,23 @@ const SessionBuilder = () => {
   const [guestDOB, setGuestDOB] = useState(false);
   const [guestAddress, setGuestAddress] = useState(false);
   const [guestFreeText, setGuestFreeText] = useState(false);
+
+  // Result & Feedback Settings
+  const [generateCertificate, setGenerateCertificate] = useState(false);
+  const [certificateTemplate, setCertificateTemplate] = useState("");
+  const [showScoreImmediately, setShowScoreImmediately] = useState(true);
+  const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+  const [showDetailedStatistics, setShowDetailedStatistics] = useState(false);
+  const [randomizeQuestions, setRandomizeQuestions] = useState(false);
+  const [randomizeChoices, setRandomizeChoices] = useState(false);
+
+  // Mock certificate templates from Master Data
+  const certificateTemplates = [
+    { id: "1", title: "Professional Certification (EN)", language: "EN" },
+    { id: "2", title: "Academic Achievement (EN)", language: "EN" },
+    { id: "3", title: "Certification Professionnelle (FR)", language: "FR" },
+    { id: "4", title: "شهادة احترافية (AR)", language: "AR" },
+  ];
 
   // Anti-Fraud
   const [lockIP, setLockIP] = useState(false);
@@ -593,6 +611,139 @@ const SessionBuilder = () => {
                         </Card>
                       </div>
                     )}
+                  </CardContent>
+                </Card>
+
+                {/* Result & Feedback Settings */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Result & Feedback Settings</CardTitle>
+                    <CardDescription>Configure how results are displayed and delivered to participants</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Certificate Settings - Standard Sessions Only */}
+                    {!isRecruitmentSession && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">🎓 Certificate Settings</CardTitle>
+                          <CardDescription>Configure certificate generation for successful participants</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <div className="space-y-0.5">
+                              <Label className="font-medium">Generate Certificate</Label>
+                              <p className="text-sm text-muted-foreground">
+                                Issue certificates to participants who pass this session
+                              </p>
+                            </div>
+                            <Switch checked={generateCertificate} onCheckedChange={setGenerateCertificate} />
+                          </div>
+
+                          {generateCertificate && (
+                            <>
+                              <Separator />
+                              <div className="space-y-2">
+                                <Label htmlFor="certificateTemplate">Certificate Template *</Label>
+                                {certificateTemplates.length > 0 ? (
+                                  <select
+                                    id="certificateTemplate"
+                                    value={certificateTemplate}
+                                    onChange={(e) => setCertificateTemplate(e.target.value)}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                  >
+                                    <option value="">Select a certificate template</option>
+                                    {certificateTemplates.map((template) => (
+                                      <option key={template.id} value={template.id}>
+                                        {template.title}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/50">
+                                    <p className="text-sm text-muted-foreground">
+                                      Please create a certificate template in Master Data first.
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            </>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Display Settings */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">👁️ Display Settings</CardTitle>
+                        <CardDescription>Configure what participants see after completing the test</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <Label className="font-medium">Show Score Immediately</Label>
+                            <p className="text-sm text-muted-foreground">Display score right after test completion</p>
+                          </div>
+                          <Switch checked={showScoreImmediately} onCheckedChange={setShowScoreImmediately} />
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <Label className="font-medium">Show Correct Answers</Label>
+                            <p className="text-sm text-muted-foreground">Reveal correct answers and explanations after completion</p>
+                          </div>
+                          <Switch checked={showCorrectAnswers} onCheckedChange={setShowCorrectAnswers} />
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Result Statistics */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">📊 Result Statistics</CardTitle>
+                        <CardDescription>Configure detailed performance analytics display</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <Label className="font-medium">Show Detailed Statistics</Label>
+                            <p className="text-sm text-muted-foreground">
+                              Displays detailed performance analytics after completion (domain scores, averages, charts)
+                            </p>
+                          </div>
+                          <Switch checked={showDetailedStatistics} onCheckedChange={setShowDetailedStatistics} />
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Randomization */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">🔀 Randomization</CardTitle>
+                        <CardDescription>Configure question and answer randomization</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <Label className="font-medium">Randomize Questions</Label>
+                            <p className="text-sm text-muted-foreground">Shuffle question order for each participant</p>
+                          </div>
+                          <Switch checked={randomizeQuestions} onCheckedChange={setRandomizeQuestions} />
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <Label className="font-medium">Randomize Choices</Label>
+                            <p className="text-sm text-muted-foreground">Shuffle answer choices within each question</p>
+                          </div>
+                          <Switch checked={randomizeChoices} onCheckedChange={setRandomizeChoices} />
+                        </div>
+                      </CardContent>
+                    </Card>
                   </CardContent>
                 </Card>
 

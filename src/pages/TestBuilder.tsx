@@ -62,25 +62,9 @@ const TestBuilder = () => {
 
   // Step 4 - Parameters
   const [duration, setDuration] = useState(60);
-  const [showScoreImmediately, setShowScoreImmediately] = useState(true);
-  const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
-  const [randomizeQuestions, setRandomizeQuestions] = useState(false);
-  const [randomizeChoices, setRandomizeChoices] = useState(true);
   const [passingScore, setPassingScore] = useState([70]);
   const [belowPassingMessage, setBelowPassingMessage] = useState("");
   const [abovePassingMessage, setAbovePassingMessage] = useState("");
-  
-  // Certificate Settings
-  const [generateCertificate, setGenerateCertificate] = useState(false);
-  const [certificateTemplate, setCertificateTemplate] = useState("");
-
-  // Mock certificate templates from Master Data
-  const certificateTemplates = [
-    { id: "1", title: "Professional Certification (EN)", language: "EN" },
-    { id: "2", title: "Academic Achievement (EN)", language: "EN" },
-    { id: "3", title: "Certification Professionnelle (FR)", language: "FR" },
-    { id: "4", title: "شهادة احترافية (AR)", language: "AR" },
-  ];
 
   // Anti-Fraud (Recruitment Tests Only)
   const [lockIP, setLockIP] = useState(false);
@@ -724,100 +708,6 @@ const TestBuilder = () => {
                       </div>
                     </div>
 
-                    {/* Certificate Settings - Standard Tests Only */}
-                    {!isRecruitmentTest && (
-                      <>
-                        <Separator />
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="font-semibold">Certificate Settings</h3>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              Configure certificate generation for successful participants
-                            </p>
-                          </div>
-
-                          <div className="flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <Label>Generate Certificate</Label>
-                              <p className="text-sm text-muted-foreground">
-                                Issue certificates to participants who pass this test
-                              </p>
-                            </div>
-                            <Switch checked={generateCertificate} onCheckedChange={setGenerateCertificate} />
-                          </div>
-
-                          {generateCertificate && (
-                            <div className="space-y-2 ml-6">
-                              <Label htmlFor="certificateTemplate">Certificate Template *</Label>
-                              {certificateTemplates.length > 0 ? (
-                                <Select value={certificateTemplate} onValueChange={setCertificateTemplate}>
-                                  <SelectTrigger id="certificateTemplate">
-                                    <SelectValue placeholder="Select a certificate template" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {certificateTemplates.map((template) => (
-                                      <SelectItem key={template.id} value={template.id}>
-                                        {template.title}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              ) : (
-                                <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/50">
-                                  <AlertCircle className="h-4 w-4 text-muted-foreground" />
-                                  <p className="text-sm text-muted-foreground">
-                                    Please create a certificate template in Master Data first.
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <Separator />
-                      </>
-                    )}
-
-                    <div className="space-y-4">
-                      <h3 className="font-semibold">Display Settings</h3>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <Label>Show Score Immediately</Label>
-                          <p className="text-sm text-muted-foreground">Display score right after test completion</p>
-                        </div>
-                        <Switch checked={showScoreImmediately} onCheckedChange={setShowScoreImmediately} />
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <Label>Show Correct Answers</Label>
-                          <p className="text-sm text-muted-foreground">Reveal correct answers in results</p>
-                        </div>
-                        <Switch checked={showCorrectAnswers} onCheckedChange={setShowCorrectAnswers} />
-                      </div>
-                    </div>
-
-                    <Separator />
-
-                    <div className="space-y-4">
-                      <h3 className="font-semibold">Randomization</h3>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <Label>Randomize Questions</Label>
-                          <p className="text-sm text-muted-foreground">Shuffle question order for each participant</p>
-                        </div>
-                        <Switch checked={randomizeQuestions} onCheckedChange={setRandomizeQuestions} />
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <Label>Randomize Choices</Label>
-                          <p className="text-sm text-muted-foreground">Shuffle answer choices within questions</p>
-                        </div>
-                        <Switch checked={randomizeChoices} onCheckedChange={setRandomizeChoices} />
-                      </div>
-                    </div>
 
                     {/* Anti-Fraud Section - Recruitment Tests Only */}
                     {isRecruitmentTest && (
@@ -948,11 +838,6 @@ const TestBuilder = () => {
                         <div>
                           <h4 className="font-semibold mb-2">Active Settings</h4>
                           <div className="grid md:grid-cols-2 gap-2 text-sm">
-                            {generateCertificate && <Badge variant="secondary">Certificate Enabled</Badge>}
-                            {showScoreImmediately && <Badge variant="secondary">Show Score Immediately</Badge>}
-                            {showCorrectAnswers && <Badge variant="secondary">Show Correct Answers</Badge>}
-                            {randomizeQuestions && <Badge variant="secondary">Randomize Questions</Badge>}
-                            {randomizeChoices && <Badge variant="secondary">Randomize Choices</Badge>}
                             {isRecruitmentTest && lockIP && <Badge variant="secondary">IP Lock Enabled</Badge>}
                             {isRecruitmentTest && lockDevice && <Badge variant="secondary">Device Lock Enabled</Badge>}
                             {isRecruitmentTest && retakeLimit && <Badge variant="secondary">Retake Limit: {retakeLimitCount}</Badge>}
