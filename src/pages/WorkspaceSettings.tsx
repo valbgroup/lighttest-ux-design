@@ -9,17 +9,34 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { Building2, Calendar, CreditCard, Bell, Shield } from "lucide-react";
+import { Building2, Calendar, CreditCard, Bell, Shield, Upload, ExternalLink } from "lucide-react";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 const WorkspaceSettings = () => {
   const { toast } = useToast();
+  const [logo, setLogo] = useState<string>("");
 
   const handleSave = () => {
     toast({
       title: "Settings saved",
       description: "Workspace settings have been updated successfully.",
     });
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogo(reader.result as string);
+        toast({
+          title: "Logo uploaded",
+          description: "Organization logo has been updated successfully.",
+        });
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   // Mock subscription data
@@ -69,24 +86,51 @@ const WorkspaceSettings = () => {
                 <CardDescription>Basic information about your organization</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Logo Upload */}
+                <div className="space-y-2">
+                  <Label htmlFor="orgLogo">Organization Logo</Label>
+                  <div className="flex items-center gap-4">
+                    {logo ? (
+                      <div className="h-20 w-20 rounded-lg border-2 border-border overflow-hidden">
+                        <img src={logo} alt="Organization logo" className="h-full w-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="h-20 w-20 rounded-lg border-2 border-dashed border-border flex items-center justify-center bg-muted/50">
+                        <Building2 className="h-8 w-8 text-muted-foreground" />
+                      </div>
+                    )}
+                    <Label htmlFor="logo-upload" className="cursor-pointer">
+                      <div className="flex items-center gap-2 px-4 py-2 bg-muted hover:bg-muted/80 rounded-lg transition-colors">
+                        <Upload className="h-4 w-4" />
+                        <span>Upload Logo</span>
+                      </div>
+                      <input
+                        id="logo-upload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleLogoUpload}
+                      />
+                    </Label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    PNG, JPG or WEBP. Recommended size: 200x200px. Max 2MB.
+                  </p>
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="orgName">Organization Name *</Label>
                   <Input id="orgName" defaultValue="LightX Academy" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="orgProfile">Organization Profile *</Label>
-                  <Select defaultValue="professional">
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="education">🎓 Education</SelectItem>
-                      <SelectItem value="professional">💼 Professional</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="orgProfile">Organization Profile</Label>
+                  <div className="flex items-center gap-2">
+                    <Input id="orgProfile" defaultValue="💼 Professional" disabled className="flex-1" />
+                    <Badge variant="secondary">Locked</Badge>
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    Education profile: Standard Tests only • Professional profile: Standard + Recruitment Tests
+                    Profile is defined at subscription and cannot be changed. Contact support to modify.
                   </p>
                 </div>
 
@@ -122,7 +166,7 @@ const WorkspaceSettings = () => {
                   <div className="space-y-2">
                     <Label>Plan Name</Label>
                     <div className="flex items-center gap-2">
-                      <Input defaultValue="Professional Plan" disabled />
+                      <Input defaultValue="Professional Plan" disabled className="flex-1" />
                       <Badge variant="default">Active</Badge>
                     </div>
                   </div>
@@ -161,10 +205,18 @@ const WorkspaceSettings = () => {
                 </div>
 
                 <div className="rounded-lg bg-muted/50 p-4">
-                  <p className="text-sm font-medium">Plan Description</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Includes unlimited tests, 100 concurrent sessions, advanced analytics, and priority support.
-                  </p>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">Plan Description</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Includes unlimited tests, 100 concurrent sessions, advanced analytics, and priority support.
+                      </p>
+                    </div>
+                    <Button variant="outline" size="sm" className="gap-2">
+                      <ExternalLink className="h-4 w-4" />
+                      Upgrade Plan
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

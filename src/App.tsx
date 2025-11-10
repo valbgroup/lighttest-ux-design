@@ -22,6 +22,10 @@ import Team from "./pages/Team";
 import WorkspaceParticipants from "./pages/WorkspaceParticipants";
 import WorkspaceSettings from "./pages/WorkspaceSettings";
 import WorkspaceLog from "./pages/WorkspaceLog";
+import Profile from "./pages/account/Profile";
+import Preferences from "./pages/account/Preferences";
+import NotificationsPage from "./pages/account/Notifications";
+import Security from "./pages/account/Security";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -52,6 +56,10 @@ const App = () => (
             <Route path="/workspace/participants" element={<WorkspaceParticipants />} />
             <Route path="/workspace/settings" element={<WorkspaceSettings />} />
             <Route path="/workspace/log" element={<WorkspaceLog />} />
+            <Route path="/account/profile" element={<Profile />} />
+            <Route path="/account/preferences" element={<Preferences />} />
+            <Route path="/account/notifications" element={<NotificationsPage />} />
+            <Route path="/account/security" element={<Security />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
