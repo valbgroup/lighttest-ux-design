@@ -55,7 +55,10 @@ import RegisterParticipant, { RegisterParticipantThankYou } from "./pages/public
 import { BusinessLayout } from "./components/business-admin/BusinessLayout";
 import BusinessDashboard from "./pages/business-admin/BusinessDashboard";
 import BusinessWorkspaces from "./pages/business-admin/BusinessWorkspaces";
+import BusinessPlans from "./pages/business-admin/BusinessPlans";
 import GlobalParticipants from "./pages/business-admin/GlobalParticipants";
+import { WorkspaceLayout } from "./components/workspace/WorkspaceLayout";
+import LandingPage from "./pages/public-site/LandingPage";
 
 const queryClient = new QueryClient();
 
@@ -67,8 +70,8 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            {/* Public Site Routes */}
-            <Route path="/" element={<Home />} />
+            {/* Public Landing Page */}
+            <Route path="/" element={<LandingPage />} />
             <Route path="/features" element={<Features />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/blog" element={<Blog />} />
@@ -86,31 +89,36 @@ const App = () => (
             <Route path="/business" element={<BusinessLayout />}>
               <Route path="dashboard" element={<BusinessDashboard />} />
               <Route path="workspaces" element={<BusinessWorkspaces />} />
+              <Route path="plans" element={<BusinessPlans />} />
               <Route path="global-participants" element={<GlobalParticipants />} />
             </Route>
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/master-data" element={<MasterData />} />
-            <Route path="/qcm" element={<QCM />} />
-            <Route path="/tests/standard" element={<StandardTestManagement />} />
-            <Route path="/tests/standard/sessions" element={<StandardSessionManagement />} />
-            <Route path="/tests/standard/participants" element={<StandardParticipantManagement />} />
-            <Route path="/tests/recruitment" element={<RecruitmentTestManagement />} />
-            <Route path="/tests/recruitment/sessions" element={<RecruitmentSessionManagement />} />
-            <Route path="/tests/recruitment/participants" element={<RecruitmentParticipantManagement />} />
-            <Route path="/tests/builder" element={<TestBuilder />} />
-            <Route path="/tests/session-builder" element={<SessionBuilder />} />
-            <Route path="/tests/monitoring" element={<SessionMonitoring />} />
-            <Route path="/tests/archive" element={<SessionArchive />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/workspace/team" element={<Team />} />
-            <Route path="/workspace/participants" element={<WorkspaceParticipants />} />
-            <Route path="/workspace/settings" element={<WorkspaceSettings />} />
-            <Route path="/workspace/log" element={<WorkspaceLog />} />
-            <Route path="/account/profile" element={<Profile />} />
-            <Route path="/account/preferences" element={<Preferences />} />
-            <Route path="/account/notifications" element={<NotificationsPage />} />
-            <Route path="/account/security" element={<Security />} />
+            
+            {/* Workspace/Client Backoffice Routes */}
+            <Route path="/" element={<WorkspaceLayout />}>
+              <Route path="auth" element={<Auth />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="master-data" element={<MasterData />} />
+              <Route path="qcm" element={<QCM />} />
+              <Route path="tests/standard" element={<StandardTestManagement />} />
+              <Route path="tests/standard/sessions" element={<StandardSessionManagement />} />
+              <Route path="tests/standard/participants" element={<StandardParticipantManagement />} />
+              <Route path="tests/recruitment" element={<RecruitmentTestManagement />} />
+              <Route path="tests/recruitment/sessions" element={<RecruitmentSessionManagement />} />
+              <Route path="tests/recruitment/participants" element={<RecruitmentParticipantManagement />} />
+              <Route path="tests/builder" element={<TestBuilder />} />
+              <Route path="tests/session-builder" element={<SessionBuilder />} />
+              <Route path="tests/monitoring" element={<SessionMonitoring />} />
+              <Route path="tests/archive" element={<SessionArchive />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="workspace/team" element={<Team />} />
+              <Route path="workspace/participants" element={<WorkspaceParticipants />} />
+              <Route path="workspace/settings" element={<WorkspaceSettings />} />
+              <Route path="workspace/log" element={<WorkspaceLog />} />
+              <Route path="account/profile" element={<Profile />} />
+              <Route path="account/preferences" element={<Preferences />} />
+              <Route path="account/notifications" element={<NotificationsPage />} />
+              <Route path="account/security" element={<Security />} />
+            </Route>
             {/* Participant Portal Routes */}
             <Route path="/participant" element={<ParticipantLayout />}>
               <Route path="dashboard" element={<ParticipantDashboard />} />

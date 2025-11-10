@@ -17,7 +17,7 @@ export function BusinessSidebar() {
   const menuItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/business/dashboard" },
     { icon: Building2, label: "Workspaces", path: "/business/workspaces" },
-    { icon: CreditCard, label: "Billing", path: "/business/billing" },
+    { icon: CreditCard, label: "Plans", path: "/business/plans" },
     { icon: Users, label: "Users", path: "/business/users" },
     { icon: Ticket, label: "Support", path: "/business/support" },
     { icon: Shield, label: "Compliance", path: "/business/compliance" },
