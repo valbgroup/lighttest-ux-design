@@ -36,6 +36,9 @@ import ParticipantResults from "./pages/participant/ParticipantResults";
 import ParticipantCertificates from "./pages/participant/ParticipantCertificates";
 import ParticipantSettings from "./pages/participant/ParticipantSettings";
 import ParticipantHelp from "./pages/participant/ParticipantHelp";
+import PrivateSessionTest from "./pages/participant/PrivateSessionTest";
+import PublicSessionWelcome from "./pages/test/PublicSessionWelcome";
+import PublicSessionTest from "./pages/test/PublicSessionTest";
 
 const queryClient = new QueryClient();
 
@@ -80,6 +83,11 @@ const App = () => (
               <Route path="settings" element={<ParticipantSettings />} />
               <Route path="help" element={<ParticipantHelp />} />
             </Route>
+            {/* Private Session Test-Taking */}
+            <Route path="/participant/session/:sessionId/start" element={<PrivateSessionTest />} />
+            {/* Public Session Test-Taking */}
+            <Route path="/test/:sessionCode" element={<PublicSessionWelcome />} />
+            <Route path="/test/:sessionCode/start" element={<PublicSessionTest />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
