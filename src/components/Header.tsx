@@ -1,7 +1,8 @@
-import { Bell, User, Search, Globe, UserCircle, Settings as SettingsIcon, BellRing, Shield, LogOut } from "lucide-react";
+import { Bell, User, Search, Globe, UserCircle, Settings as SettingsIcon, BellRing, Shield, LogOut, Menu } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { useContext } from "react";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
@@ -19,10 +21,22 @@ interface HeaderProps {
 
 export const Header = ({ showSearch = true }: HeaderProps) => {
   const navigate = useNavigate();
+  
+  // Check if we're in a sidebar context
+  let hasSidebar = false;
+  try {
+    useSidebar();
+    hasSidebar = true;
+  } catch (e) {
+    hasSidebar = false;
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
       <div className="container flex h-16 items-center gap-4 px-6">
+        {/* Sidebar Toggle - only show if in sidebar context */}
+        {hasSidebar && <SidebarTrigger className="-ml-2" />}
+        
         {/* Logo */}
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
