@@ -39,6 +39,23 @@ import ParticipantHelp from "./pages/participant/ParticipantHelp";
 import PrivateSessionTest from "./pages/participant/PrivateSessionTest";
 import PublicSessionWelcome from "./pages/test/PublicSessionWelcome";
 import PublicSessionTest from "./pages/test/PublicSessionTest";
+import Home from "./pages/public-site/Home";
+import Features from "./pages/public-site/Features";
+import Pricing from "./pages/public-site/Pricing";
+import Blog from "./pages/public-site/Blog";
+import FAQ from "./pages/public-site/FAQ";
+import Contact from "./pages/public-site/Contact";
+import About from "./pages/public-site/About";
+import Legal from "./pages/public-site/Legal";
+import Signup from "./pages/public-site/Signup";
+import Login from "./pages/public-site/Login";
+import ForgotPassword from "./pages/public-site/ForgotPassword";
+import ResetPassword from "./pages/public-site/ResetPassword";
+import RegisterParticipant, { RegisterParticipantThankYou } from "./pages/public-site/RegisterParticipant";
+import { BusinessLayout } from "./components/business-admin/BusinessLayout";
+import BusinessDashboard from "./pages/business-admin/BusinessDashboard";
+import BusinessWorkspaces from "./pages/business-admin/BusinessWorkspaces";
+import GlobalParticipants from "./pages/business-admin/GlobalParticipants";
 
 const queryClient = new QueryClient();
 
@@ -50,7 +67,27 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Landing />} />
+            {/* Public Site Routes */}
+            <Route path="/" element={<Home />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/legal" element={<Legal />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
+            <Route path="/register-participant" element={<RegisterParticipant />} />
+            <Route path="/register-participant/thank-you" element={<RegisterParticipantThankYou />} />
+            {/* Business Admin Routes */}
+            <Route path="/business" element={<BusinessLayout />}>
+              <Route path="dashboard" element={<BusinessDashboard />} />
+              <Route path="workspaces" element={<BusinessWorkspaces />} />
+              <Route path="global-participants" element={<GlobalParticipants />} />
+            </Route>
             <Route path="/auth" element={<Auth />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/master-data" element={<MasterData />} />
