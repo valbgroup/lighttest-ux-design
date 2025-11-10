@@ -103,24 +103,24 @@ export const Header = ({ showSearch = true }: HeaderProps) => {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate("/account/profile")} className="cursor-pointer">
+              <DropdownMenuItem onClick={() => navigate("/client/account/profile")} className="cursor-pointer">
                 <UserCircle className="mr-2 h-4 w-4" />
                 Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/account/preferences")} className="cursor-pointer">
+              <DropdownMenuItem onClick={() => navigate("/client/account/preferences")} className="cursor-pointer">
                 <SettingsIcon className="mr-2 h-4 w-4" />
                 Preferences
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/account/notifications")} className="cursor-pointer">
+              <DropdownMenuItem onClick={() => navigate("/client/account/notifications")} className="cursor-pointer">
                 <BellRing className="mr-2 h-4 w-4" />
                 Notifications
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/account/security")} className="cursor-pointer">
+              <DropdownMenuItem onClick={() => navigate("/client/account/security")} className="cursor-pointer">
                 <Shield className="mr-2 h-4 w-4" />
                 Security
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate("/auth")} className="cursor-pointer text-destructive">
+              <DropdownMenuItem onClick={() => navigate("/client/auth")} className="cursor-pointer text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
                 Sign Out
               </DropdownMenuItem>

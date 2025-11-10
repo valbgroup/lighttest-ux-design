@@ -34,7 +34,7 @@ export const Sidebar = () => {
       <nav className="flex-1 space-y-1 p-4">
         {/* Dashboard */}
         <NavLink
-          to="/dashboard"
+          to="/client/dashboard"
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
             "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -47,7 +47,7 @@ export const Sidebar = () => {
 
         {/* Master Data */}
         <NavLink
-          to="/master-data"
+          to="/client/master-data"
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
             "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -60,7 +60,7 @@ export const Sidebar = () => {
 
         {/* QCM Management */}
         <NavLink
-          to="/qcm"
+          to="/client/qcm"
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
             "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -87,7 +87,7 @@ export const Sidebar = () => {
           </CollapsibleTrigger>
           <CollapsibleContent className="pl-4 mt-1 space-y-1">
             <NavLink
-              to="/tests/standard"
+              to="/client/tests/standard"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -98,7 +98,7 @@ export const Sidebar = () => {
               <span>Test Management</span>
             </NavLink>
             <NavLink
-              to="/tests/standard/sessions"
+              to="/client/tests/standard/sessions"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -109,7 +109,7 @@ export const Sidebar = () => {
               <span>Session Management</span>
             </NavLink>
             <NavLink
-              to="/tests/standard/participants"
+              to="/client/tests/standard/participants"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -138,7 +138,7 @@ export const Sidebar = () => {
             </CollapsibleTrigger>
             <CollapsibleContent className="pl-4 mt-1 space-y-1">
               <NavLink
-                to="/tests/recruitment"
+                to="/client/tests/recruitment"
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                   "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -149,7 +149,7 @@ export const Sidebar = () => {
                 <span>Test Management</span>
               </NavLink>
               <NavLink
-                to="/tests/recruitment/sessions"
+                to="/client/tests/recruitment/sessions"
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                   "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -160,7 +160,7 @@ export const Sidebar = () => {
                 <span>Session Management</span>
               </NavLink>
               <NavLink
-                to="/tests/recruitment/participants"
+                to="/client/tests/recruitment/participants"
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                   "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -176,7 +176,7 @@ export const Sidebar = () => {
 
         {/* Analytics */}
         <NavLink
-          to="/analytics"
+          to="/client/analytics"
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
             "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -202,7 +202,7 @@ export const Sidebar = () => {
           </CollapsibleTrigger>
           <CollapsibleContent className="pl-4 mt-1 space-y-1">
             <NavLink
-              to="/workspace/team"
+              to="/client/workspace/team"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -213,7 +213,7 @@ export const Sidebar = () => {
               <span>Team</span>
             </NavLink>
             <NavLink
-              to="/workspace/participants"
+              to="/client/workspace/participants"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -224,7 +224,7 @@ export const Sidebar = () => {
               <span>Registered</span>
             </NavLink>
             <NavLink
-              to="/workspace/settings"
+              to="/client/workspace/settings"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -235,7 +235,7 @@ export const Sidebar = () => {
               <span>Settings</span>
             </NavLink>
             <NavLink
-              to="/workspace/log"
+              to="/client/workspace/log"
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
                 "text-muted-foreground hover:bg-muted hover:text-foreground"

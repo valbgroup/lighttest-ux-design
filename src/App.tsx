@@ -94,7 +94,7 @@ const App = () => (
             </Route>
             
             {/* Workspace/Client Backoffice Routes */}
-            <Route path="/" element={<WorkspaceLayout />}>
+            <Route path="/client" element={<WorkspaceLayout />}>
               <Route path="auth" element={<Auth />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="master-data" element={<MasterData />} />
