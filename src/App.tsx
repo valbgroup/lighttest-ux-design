@@ -29,6 +29,13 @@ import Preferences from "./pages/account/Preferences";
 import NotificationsPage from "./pages/account/Notifications";
 import Security from "./pages/account/Security";
 import NotFound from "./pages/NotFound";
+import { ParticipantLayout } from "./components/participant/ParticipantLayout";
+import ParticipantDashboard from "./pages/participant/ParticipantDashboard";
+import ParticipantTestSessions from "./pages/participant/ParticipantTestSessions";
+import ParticipantResults from "./pages/participant/ParticipantResults";
+import ParticipantCertificates from "./pages/participant/ParticipantCertificates";
+import ParticipantSettings from "./pages/participant/ParticipantSettings";
+import ParticipantHelp from "./pages/participant/ParticipantHelp";
 
 const queryClient = new QueryClient();
 
@@ -64,6 +71,15 @@ const App = () => (
             <Route path="/account/preferences" element={<Preferences />} />
             <Route path="/account/notifications" element={<NotificationsPage />} />
             <Route path="/account/security" element={<Security />} />
+            {/* Participant Portal Routes */}
+            <Route path="/participant" element={<ParticipantLayout />}>
+              <Route path="dashboard" element={<ParticipantDashboard />} />
+              <Route path="sessions" element={<ParticipantTestSessions />} />
+              <Route path="results" element={<ParticipantResults />} />
+              <Route path="certificates" element={<ParticipantCertificates />} />
+              <Route path="settings" element={<ParticipantSettings />} />
+              <Route path="help" element={<ParticipantHelp />} />
+            </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
