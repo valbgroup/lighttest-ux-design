@@ -357,8 +357,7 @@ const MasterData = () => {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-          <div className="max-w-7xl mx-auto space-y-6">
-            {/* Page Header */}
+      {/* Page Header */}
             <div className="flex justify-between items-center">
               <div>
                 <h1 className="text-3xl font-bold text-foreground">Master Data</h1>
@@ -1128,7 +1127,7 @@ const MasterData = () => {
                 </Card>
               </TabsContent>
             </Tabs>
-          </div>
+    </div>
   );
 };
 
