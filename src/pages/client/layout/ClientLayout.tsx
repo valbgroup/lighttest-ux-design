@@ -1,9 +1,11 @@
 import { Outlet } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { ClientSidebar } from "./ClientSidebar";
+
+export { ClientLayout };
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
-export function WorkspaceLayout() {
+function ClientLayout() {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">

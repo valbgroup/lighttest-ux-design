@@ -1,5 +1,3 @@
-import { Header } from "@/components/Header";
-import { Sidebar } from "@/components/Sidebar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -87,13 +85,7 @@ const quickActions = [
 
 export default function Dashboard() {
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background">
-      <Header />
-      
-      <div className="flex flex-1 w-full">
-        <Sidebar />
-        
-        <main className="flex-1 p-6 space-y-6">
+    <main className="flex-1 p-6 space-y-6">
           {/* Welcome Section */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -258,9 +250,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </Card>
-          </div>
-        </main>
-      </div>
-    </div>
+        </div>
+      </main>
   );
 }

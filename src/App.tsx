@@ -5,29 +5,29 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { UserProfileProvider } from "@/contexts/UserProfileContext";
 import Landing from "./pages/Landing";
-import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
-import MasterData from "./pages/MasterData";
-import QCM from "./pages/QCM";
-import TestBuilder from "./pages/TestBuilder";
-import SessionBuilder from "./pages/SessionBuilder";
-import SessionMonitoring from "./pages/SessionMonitoring";
-import SessionArchive from "./pages/SessionArchive";
-import StandardTestManagement from "./pages/StandardTestManagement";
-import StandardSessionManagement from "./pages/StandardSessionManagement";
-import StandardParticipantManagement from "./pages/StandardParticipantManagement";
-import RecruitmentTestManagement from "./pages/RecruitmentTestManagement";
-import RecruitmentSessionManagement from "./pages/RecruitmentSessionManagement";
-import RecruitmentParticipantManagement from "./pages/RecruitmentParticipantManagement";
-import Analytics from "./pages/Analytics";
-import Team from "./pages/Team";
-import WorkspaceParticipants from "./pages/WorkspaceParticipants";
-import WorkspaceSettings from "./pages/WorkspaceSettings";
-import WorkspaceLog from "./pages/WorkspaceLog";
-import Profile from "./pages/account/Profile";
-import Preferences from "./pages/account/Preferences";
-import NotificationsPage from "./pages/account/Notifications";
-import Security from "./pages/account/Security";
+import Dashboard from "./pages/client/dashboard";
+import MasterData from "./pages/client/master-data";
+import QCM from "./pages/client/qcm";
+import TestBuilder from "./pages/client/tests/builder";
+import SessionBuilder from "./pages/client/tests/session-builder";
+import SessionMonitoring from "./pages/client/tests/monitoring";
+import SessionArchive from "./pages/client/tests/archive";
+import StandardTestManagement from "./pages/client/tests/standard";
+import StandardSessionManagement from "./pages/client/tests/standard/sessions";
+import StandardParticipantManagement from "./pages/client/tests/standard/participants";
+import RecruitmentTestManagement from "./pages/client/tests/recruitment";
+import RecruitmentSessionManagement from "./pages/client/tests/recruitment/sessions";
+import RecruitmentParticipantManagement from "./pages/client/tests/recruitment/participants";
+import Analytics from "./pages/client/analytics";
+import Team from "./pages/client/workspace/team";
+import WorkspaceParticipants from "./pages/client/workspace/participants";
+import WorkspaceSettings from "./pages/client/workspace/settings";
+import WorkspaceLog from "./pages/client/workspace/log";
+import Profile from "./pages/client/account/profile";
+import Preferences from "./pages/client/account/preferences";
+import NotificationsPage from "./pages/client/account/notifications";
+import Security from "./pages/client/account/security";
 import NotFound from "./pages/NotFound";
 import { ParticipantLayout } from "./components/participant/ParticipantLayout";
 import ParticipantDashboard from "./pages/participant/ParticipantDashboard";
@@ -57,7 +57,8 @@ import BusinessDashboard from "./pages/business-admin/BusinessDashboard";
 import BusinessWorkspaces from "./pages/business-admin/BusinessWorkspaces";
 import BusinessPlans from "./pages/business-admin/BusinessPlans";
 import GlobalParticipants from "./pages/business-admin/GlobalParticipants";
-import { WorkspaceLayout } from "./components/workspace/WorkspaceLayout";
+import { ClientLayout } from "./pages/client/layout/ClientLayout";
+import ClientIndex from "./pages/client";
 import LandingPage from "./pages/public-site/LandingPage";
 
 const queryClient = new QueryClient();
@@ -94,7 +95,8 @@ const App = () => (
             </Route>
             
             {/* Workspace/Client Backoffice Routes */}
-            <Route path="/client" element={<WorkspaceLayout />}>
+            <Route path="/client" element={<ClientLayout />}>
+              <Route index element={<ClientIndex />} />
               <Route path="auth" element={<Auth />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="master-data" element={<MasterData />} />
