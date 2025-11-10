@@ -108,6 +108,17 @@ export const Sidebar = () => {
               <CalendarClock className="h-4 w-4 flex-shrink-0" />
               <span>Session Management</span>
             </NavLink>
+            <NavLink
+              to="/tests/standard/participants"
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
+                "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+            >
+              <Users className="h-4 w-4 flex-shrink-0" />
+              <span>Participant Management</span>
+            </NavLink>
           </CollapsibleContent>
         </Collapsible>
 
@@ -147,6 +158,17 @@ export const Sidebar = () => {
               >
                 <CalendarClock className="h-4 w-4 flex-shrink-0" />
                 <span>Session Management</span>
+              </NavLink>
+              <NavLink
+                to="/tests/recruitment/participants"
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
+                  "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+                activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+              >
+                <Users className="h-4 w-4 flex-shrink-0" />
+                <span>Participant Management</span>
               </NavLink>
             </CollapsibleContent>
           </Collapsible>
