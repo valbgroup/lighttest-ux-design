@@ -199,7 +199,7 @@ export const Sidebar = () => {
               activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
             >
               <ClipboardList className="h-4 w-4 flex-shrink-0" />
-              <span>Participants</span>
+              <span>Registered</span>
             </NavLink>
             <NavLink
               to="/workspace/settings"

@@ -60,25 +60,25 @@ const WorkspaceParticipants = () => {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Participants</BreadcrumbPage>
+                  <BreadcrumbPage>Registered</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
 
             {/* Page Header */}
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Participants Management</h1>
-              <p className="text-muted-foreground mt-1">Manage groups, classrooms, and participants</p>
+              <h1 className="text-3xl font-bold text-foreground">Registered Users</h1>
+              <p className="text-muted-foreground mt-1">Manage registered users, groups, and classrooms</p>
             </div>
 
             <Tabs defaultValue="groups" className="space-y-6">
               <TabsList>
-                <TabsTrigger value="groups">Participant Groups</TabsTrigger>
+                <TabsTrigger value="groups">Registered Groups</TabsTrigger>
                 <TabsTrigger value="classrooms">Classrooms</TabsTrigger>
-                <TabsTrigger value="participants">Participants</TabsTrigger>
+                <TabsTrigger value="participants">Registered</TabsTrigger>
               </TabsList>
 
-              {/* Participant Groups Tab */}
+              {/* Registered Groups Tab */}
               <TabsContent value="groups" className="space-y-4">
                 <Card>
                   <CardHeader>
@@ -86,9 +86,9 @@ const WorkspaceParticipants = () => {
                       <div className="flex items-center gap-2">
                         <Users className="h-5 w-5 text-primary" />
                         <div>
-                          <CardTitle>Participant Groups</CardTitle>
+                          <CardTitle>Registered Groups</CardTitle>
                           <CardDescription>
-                            Each participant can belong to multiple groups or none
+                            Each registered user can belong to multiple groups or none
                           </CardDescription>
                         </div>
                       </div>
@@ -103,7 +103,7 @@ const WorkspaceParticipants = () => {
                           <DialogHeader>
                             <DialogTitle>Create New Group</DialogTitle>
                             <DialogDescription>
-                              Create a new participant group for organizing users
+                              Create a new registered user group for organizing users
                             </DialogDescription>
                           </DialogHeader>
                           <div className="space-y-4">
@@ -126,7 +126,7 @@ const WorkspaceParticipants = () => {
                               <Button onClick={() => {
                                 toast({
                                   title: "Group created",
-                                  description: "Participant group has been created successfully.",
+                                  description: "Registered user group has been created successfully.",
                                 });
                                 setShowGroupDialog(false);
                               }}>
@@ -162,7 +162,7 @@ const WorkspaceParticipants = () => {
                             <TableCell>
                               <Badge variant="secondary">28 members</Badge>
                             </TableCell>
-                            <TableCell>Software engineering participants</TableCell>
+                            <TableCell>Software engineering registered users</TableCell>
                             <TableCell className="text-right">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -186,7 +186,7 @@ const WorkspaceParticipants = () => {
                             <TableCell>
                               <Badge variant="secondary">15 members</Badge>
                             </TableCell>
-                            <TableCell>UI/UX design participants</TableCell>
+                            <TableCell>UI/UX design registered users</TableCell>
                             <TableCell className="text-right">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -210,7 +210,7 @@ const WorkspaceParticipants = () => {
                             <TableCell>
                               <Badge variant="secondary">22 members</Badge>
                             </TableCell>
-                            <TableCell>Marketing and sales participants</TableCell>
+                            <TableCell>Marketing and sales registered users</TableCell>
                             <TableCell className="text-right">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -240,15 +240,15 @@ const WorkspaceParticipants = () => {
                 <ClassroomsTab />
               </TabsContent>
 
-              {/* Participants Tab */}
+              {/* Registered Tab */}
               <TabsContent value="participants" className="space-y-4">
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div>
-                        <CardTitle>Participants Management</CardTitle>
+                        <CardTitle>Registered Users Management</CardTitle>
                         <CardDescription>
-                          Manage participants — can belong to multiple groups and one classroom
+                          Manage registered users — can belong to multiple groups and one classroom
                         </CardDescription>
                       </div>
                       <div className="flex gap-2">
@@ -262,7 +262,7 @@ const WorkspaceParticipants = () => {
                         </Button>
                         <Button size="sm">
                           <UserPlus className="h-4 w-4 mr-2" />
-                          Add Participant
+                          Add Registered User
                         </Button>
                       </div>
                     </div>
@@ -271,7 +271,7 @@ const WorkspaceParticipants = () => {
                     <div className="space-y-4">
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="Search participants by name, email, or group..." className="pl-10" />
+                        <Input placeholder="Search registered users by name, email, or group..." className="pl-10" />
                       </div>
 
                       <Table>
@@ -309,14 +309,14 @@ const WorkspaceParticipants = () => {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem>Edit Participant</DropdownMenuItem>
+                                  <DropdownMenuItem>Edit User</DropdownMenuItem>
                                   <DropdownMenuItem>
                                     <ArrowRightLeft className="mr-2 h-4 w-4" />
                                     Transfer Classroom
                                   </DropdownMenuItem>
                                   <DropdownMenuItem>View Test History</DropdownMenuItem>
                                   <DropdownMenuItem className="text-destructive">
-                                    Remove Participant
+                                    Remove User
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -342,14 +342,14 @@ const WorkspaceParticipants = () => {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem>Edit Participant</DropdownMenuItem>
+                                  <DropdownMenuItem>Edit User</DropdownMenuItem>
                                   <DropdownMenuItem>
                                     <ArrowRightLeft className="mr-2 h-4 w-4" />
                                     Transfer Classroom
                                   </DropdownMenuItem>
                                   <DropdownMenuItem>View Test History</DropdownMenuItem>
                                   <DropdownMenuItem className="text-destructive">
-                                    Remove Participant
+                                    Remove User
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>

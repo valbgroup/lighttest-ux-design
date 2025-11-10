@@ -48,7 +48,17 @@ const SessionBuilder = () => {
   const [permanentSession, setPermanentSession] = useState(false);
   const [timezone, setTimezone] = useState("UTC+1");
   const [mode, setMode] = useState("Public");
-  const [participants, setParticipants] = useState("");
+  const [maxParticipants, setMaxParticipants] = useState("");
+  const [selectedRegistered, setSelectedRegistered] = useState<string[]>([]);
+  
+  // Guest Fields Configuration (for Public sessions)
+  const [guestFirstName, setGuestFirstName] = useState(true);
+  const [guestLastName, setGuestLastName] = useState(true);
+  const [guestEmail, setGuestEmail] = useState(true);
+  const [guestGender, setGuestGender] = useState(false);
+  const [guestDOB, setGuestDOB] = useState(false);
+  const [guestAddress, setGuestAddress] = useState(false);
+  const [guestFreeText, setGuestFreeText] = useState(false);
 
   // Anti-Fraud
   const [lockIP, setLockIP] = useState(false);
@@ -96,6 +106,16 @@ const SessionBuilder = () => {
   const totalDuration = selectedTests.reduce((sum, test) => sum + test.duration, 0);
 
   const handlePublish = () => {
+    // Validate maximum participants
+    if (!maxParticipants || parseInt(maxParticipants) <= 0) {
+      toast({
+        title: "Validation Error",
+        description: "Maximum participants must be greater than 0",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Validate end date/time if not permanent
     if (!permanentSession && (!endDate || !endTime)) {
       toast({
@@ -118,6 +138,26 @@ const SessionBuilder = () => {
         });
         return;
       }
+    }
+
+    // Validate Private mode has registered users selected
+    if (mode === "Private" && selectedRegistered.length === 0) {
+      toast({
+        title: "Validation Error",
+        description: "Please select at least one registered user for private sessions",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate selected users don't exceed maximum
+    if (mode === "Private" && selectedRegistered.length > parseInt(maxParticipants)) {
+      toast({
+        title: "Validation Error",
+        description: `Selected users (${selectedRegistered.length}) exceed maximum participants (${maxParticipants})`,
+        variant: "destructive",
+      });
+      return;
     }
 
     const message = permanentSession 
@@ -407,6 +447,19 @@ const SessionBuilder = () => {
                     </div>
 
                     <div className="space-y-2">
+                      <Label htmlFor="maxParticipants">Maximum Participants Allowed *</Label>
+                      <Input
+                        id="maxParticipants"
+                        type="number"
+                        min="1"
+                        placeholder="e.g., 50"
+                        value={maxParticipants}
+                        onChange={(e) => setMaxParticipants(e.target.value)}
+                      />
+                      <p className="text-xs text-muted-foreground">Defines the maximum number of registered participants allowed in this session</p>
+                    </div>
+
+                    <div className="space-y-2">
                       <Label>Session Mode</Label>
                       <div className="flex gap-4">
                         <Button
@@ -426,26 +479,120 @@ const SessionBuilder = () => {
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="participants">Participants</Label>
-                      <Textarea
-                        id="participants"
-                        placeholder="Enter email addresses (comma-separated) or import CSV..."
-                        value={participants}
-                        onChange={(e) => setParticipants(e.target.value)}
-                        rows={3}
-                      />
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                          <Plus className="h-3 w-3 mr-2" />
-                          Import CSV
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          <Users className="h-3 w-3 mr-2" />
-                          Select Group
-                        </Button>
+                    {mode === "Private" ? (
+                      <div className="space-y-2">
+                        <Label>Select Registered Users</Label>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Choose registered users from your workspace ({selectedRegistered.length} / {maxParticipants || 0} selected)
+                        </p>
+                        <div className="space-y-2">
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" className="flex-1">
+                              <Users className="h-3 w-3 mr-2" />
+                              Filter by Group
+                            </Button>
+                            <Button variant="outline" size="sm" className="flex-1">
+                              <Users className="h-3 w-3 mr-2" />
+                              Filter by Classroom
+                            </Button>
+                          </div>
+                          <div className="p-4 border rounded-lg bg-muted/30 max-h-[200px] overflow-y-auto">
+                            <p className="text-sm text-muted-foreground">Registered user selection interface would appear here</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="p-4 border rounded-lg bg-accent/10 border-accent/30">
+                          <div className="flex gap-2 items-start">
+                            <Users className="h-5 w-5 text-accent mt-0.5" />
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">Public Session</p>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                This session is public. Anyone with the invitation link can participate.
+                              </p>
+                            </div>
+                          </div>
+                          <div className="mt-3">
+                            <Label className="text-xs">Public Link</Label>
+                            <Input 
+                              readOnly 
+                              value="https://lighttest.app/join/abc123xyz" 
+                              className="mt-1 text-xs bg-background"
+                            />
+                          </div>
+                        </div>
+
+                        <Card>
+                          <CardHeader>
+                            <CardTitle className="text-base">Guest Information Fields</CardTitle>
+                            <CardDescription>Configure which fields guests must fill before starting the test</CardDescription>
+                          </CardHeader>
+                          <CardContent className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">First Name (Nom) *</Label>
+                                <p className="text-xs text-muted-foreground">Required for identification</p>
+                              </div>
+                              <Switch checked={guestFirstName} onCheckedChange={setGuestFirstName} />
+                            </div>
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">Last Name (Prénom) *</Label>
+                                <p className="text-xs text-muted-foreground">Required for identification</p>
+                              </div>
+                              <Switch checked={guestLastName} onCheckedChange={setGuestLastName} />
+                            </div>
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">Email (Mail) *</Label>
+                                <p className="text-xs text-muted-foreground">Used for result delivery</p>
+                              </div>
+                              <Switch checked={guestEmail} onCheckedChange={setGuestEmail} />
+                            </div>
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">Gender (Sexe)</Label>
+                                <p className="text-xs text-muted-foreground">Optional demographic field</p>
+                              </div>
+                              <Switch checked={guestGender} onCheckedChange={setGuestGender} />
+                            </div>
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">Date of Birth</Label>
+                                <p className="text-xs text-muted-foreground">Used for age analytics</p>
+                              </div>
+                              <Switch checked={guestDOB} onCheckedChange={setGuestDOB} />
+                            </div>
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">Address (Wilaya/Commune/Street)</Label>
+                                <p className="text-xs text-muted-foreground">Used for geographic analytics</p>
+                              </div>
+                              <Switch checked={guestAddress} onCheckedChange={setGuestAddress} />
+                            </div>
+                            <Separator />
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <Label className="font-medium">Free Text (Texte libre)</Label>
+                                <p className="text-xs text-muted-foreground">Optional comment or note</p>
+                              </div>
+                              <Switch checked={guestFreeText} onCheckedChange={setGuestFreeText} />
+                            </div>
+                            <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+                              <p className="text-xs text-muted-foreground">
+                                <span className="font-medium">Privacy Notice:</span> Your data is used for evaluation purposes only.
+                              </p>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -604,6 +751,7 @@ const SessionBuilder = () => {
                           selectedTests.length === 0 || 
                           !startDate || 
                           !startTime ||
+                          !maxParticipants ||
                           (!permanentSession && (!endDate || !endTime))
                         }
                       >
