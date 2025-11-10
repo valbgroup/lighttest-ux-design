@@ -10,7 +10,10 @@ import {
   Briefcase,
   TestTube,
   CalendarClock,
-  ChevronDown
+  ChevronDown,
+  Building2,
+  ClipboardList,
+  History
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
@@ -22,6 +25,7 @@ export const Sidebar = () => {
   const { profile } = useUserProfile();
   const [standardTestsOpen, setStandardTestsOpen] = useState(false);
   const [recruitmentTestsOpen, setRecruitmentTestsOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
 
   const showRecruitmentTests = profile === "Professional";
 
@@ -161,37 +165,72 @@ export const Sidebar = () => {
           <span className="flex-1">Analytics</span>
         </NavLink>
 
-        {/* Participants */}
-        <NavLink
-          to="/participants"
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
+        {/* Workspace Accordion */}
+        <Collapsible open={workspaceOpen} onOpenChange={setWorkspaceOpen}>
+          <CollapsibleTrigger className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all w-full",
             "text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
-          activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
-        >
-          <Users className="h-5 w-5 flex-shrink-0" />
-          <span className="flex-1">Participants</span>
-        </NavLink>
-
-        {/* Settings */}
-        <NavLink
-          to="/settings"
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
-            "text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
-          activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
-        >
-          <Settings className="h-5 w-5 flex-shrink-0" />
-          <span className="flex-1">Settings</span>
-        </NavLink>
+          )}>
+            <Building2 className="h-5 w-5 flex-shrink-0" />
+            <span className="flex-1 text-left">Workspace</span>
+            <ChevronDown className={cn(
+              "h-4 w-4 transition-transform",
+              workspaceOpen && "transform rotate-180"
+            )} />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pl-4 mt-1 space-y-1">
+            <NavLink
+              to="/workspace/team"
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
+                "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+            >
+              <Users className="h-4 w-4 flex-shrink-0" />
+              <span>Team</span>
+            </NavLink>
+            <NavLink
+              to="/workspace/participants"
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
+                "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+            >
+              <ClipboardList className="h-4 w-4 flex-shrink-0" />
+              <span>Participants</span>
+            </NavLink>
+            <NavLink
+              to="/workspace/settings"
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
+                "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+            >
+              <Settings className="h-4 w-4 flex-shrink-0" />
+              <span>Settings</span>
+            </NavLink>
+            <NavLink
+              to="/workspace/log"
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
+                "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+              activeClassName="bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
+            >
+              <History className="h-4 w-4 flex-shrink-0" />
+              <span>Log</span>
+            </NavLink>
+          </CollapsibleContent>
+        </Collapsible>
       </nav>
 
       {/* Footer */}
       <div className="border-t p-4">
         <div className="rounded-lg bg-muted/50 p-3">
-          <p className="text-xs font-medium text-foreground">LightTest v2.4</p>
+          <p className="text-xs font-medium text-foreground">LightTest v2.6</p>
           <p className="text-xs text-muted-foreground mt-1">Powered by LightX</p>
         </div>
       </div>

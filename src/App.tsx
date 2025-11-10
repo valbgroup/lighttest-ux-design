@@ -18,8 +18,10 @@ import StandardSessionManagement from "./pages/StandardSessionManagement";
 import RecruitmentTestManagement from "./pages/RecruitmentTestManagement";
 import RecruitmentSessionManagement from "./pages/RecruitmentSessionManagement";
 import Analytics from "./pages/Analytics";
-import Participants from "./pages/Participants";
-import Settings from "./pages/Settings";
+import Team from "./pages/Team";
+import WorkspaceParticipants from "./pages/WorkspaceParticipants";
+import WorkspaceSettings from "./pages/WorkspaceSettings";
+import WorkspaceLog from "./pages/WorkspaceLog";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,8 +48,10 @@ const App = () => (
             <Route path="/tests/monitoring" element={<SessionMonitoring />} />
             <Route path="/tests/archive" element={<SessionArchive />} />
             <Route path="/analytics" element={<Analytics />} />
-            <Route path="/participants" element={<Participants />} />
-            <Route path="/settings" element={<Settings />} />
+            <Route path="/workspace/team" element={<Team />} />
+            <Route path="/workspace/participants" element={<WorkspaceParticipants />} />
+            <Route path="/workspace/settings" element={<WorkspaceSettings />} />
+            <Route path="/workspace/log" element={<WorkspaceLog />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

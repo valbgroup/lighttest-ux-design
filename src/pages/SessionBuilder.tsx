@@ -47,7 +47,6 @@ const SessionBuilder = () => {
   const [endTime, setEndTime] = useState("");
   const [permanentSession, setPermanentSession] = useState(false);
   const [timezone, setTimezone] = useState("UTC+1");
-  const [globalDuration, setGlobalDuration] = useState("");
   const [mode, setMode] = useState("Public");
   const [participants, setParticipants] = useState("");
 
@@ -398,26 +397,13 @@ const SessionBuilder = () => {
                       </div>
                     )}
 
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="timezone">Timezone</Label>
-                        <Input
-                          id="timezone"
-                          value={timezone}
-                          onChange={(e) => setTimezone(e.target.value)}
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="globalDuration">Global Duration (optional)</Label>
-                        <Input
-                          id="globalDuration"
-                          type="number"
-                          placeholder="Override total duration"
-                          value={globalDuration}
-                          onChange={(e) => setGlobalDuration(e.target.value)}
-                        />
-                      </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="timezone">Timezone</Label>
+                      <Input
+                        id="timezone"
+                        value={timezone}
+                        onChange={(e) => setTimezone(e.target.value)}
+                      />
                     </div>
 
                     <div className="space-y-2">
