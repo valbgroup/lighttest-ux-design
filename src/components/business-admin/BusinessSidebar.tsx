@@ -5,7 +5,7 @@ import {
   CreditCard, 
   Users, 
   Ticket, 
-  Shield, 
+  DollarSign, 
   Settings,
   Globe
 } from "lucide-react";
@@ -20,7 +20,7 @@ export function BusinessSidebar() {
     { icon: CreditCard, label: "Plans", path: "/business/plans" },
     { icon: Users, label: "Users", path: "/business/users" },
     { icon: Ticket, label: "Support", path: "/business/support" },
-    { icon: Shield, label: "Compliance", path: "/business/compliance" },
+    { icon: DollarSign, label: "Finance", path: "/business/finance" },
     { icon: Globe, label: "Global Participants", path: "/business/global-participants" },
     { icon: Settings, label: "Settings", path: "/business/settings" }
   ];

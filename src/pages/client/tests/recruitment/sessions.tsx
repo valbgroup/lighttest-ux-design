@@ -30,15 +30,15 @@ export default function RecruitmentSessionManagement() {
   ];
 
   const handleCreateSession = () => {
-    navigate("/tests/session-builder?type=recruitment");
+    navigate("/client/tests/session-builder?type=recruitment");
   };
 
   const handleMonitor = (id: number) => {
-    navigate(`/tests/monitoring?type=recruitment&id=${id}`);
+    navigate(`/client/tests/monitoring?type=recruitment&id=${id}`);
   };
 
   const handleEdit = (id: number) => {
-    navigate(`/tests/session-builder?type=recruitment&id=${id}`);
+    navigate(`/client/tests/session-builder?type=recruitment&id=${id}`);
   };
 
   const handleExport = (name: string, format: string) => {
@@ -58,11 +58,11 @@ export default function RecruitmentSessionManagement() {
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                <BreadcrumbLink href="/client/dashboard">Dashboard</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="/tests/recruitment">Recruitment Tests</BreadcrumbLink>
+                <BreadcrumbLink href="/client/tests/recruitment">Recruitment Tests</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

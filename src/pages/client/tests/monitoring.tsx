@@ -118,7 +118,7 @@ const SessionMonitoring = () => {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/tests">Test Management</BreadcrumbLink>
+                  <BreadcrumbLink href="/client/tests/standard">Test Management</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
@@ -168,7 +168,7 @@ const SessionMonitoring = () => {
                   <Pause className="mr-2 h-4 w-4" />
                   Pause Session
                 </Button>
-                <Button variant="outline" onClick={() => navigate("/tests")}>
+                <Button variant="outline" onClick={() => navigate("/client/tests/standard")}>
                   <ChevronLeft className="mr-2 h-4 w-4" />
                   Exit
                 </Button>

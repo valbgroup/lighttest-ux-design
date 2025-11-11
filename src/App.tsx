@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { UserProfileProvider } from "@/contexts/UserProfileContext";
 import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
@@ -39,13 +39,6 @@ import ParticipantHelp from "./pages/participant/ParticipantHelp";
 import PrivateSessionTest from "./pages/participant/PrivateSessionTest";
 import PublicSessionWelcome from "./pages/test/PublicSessionWelcome";
 import PublicSessionTest from "./pages/test/PublicSessionTest";
-import Home from "./pages/public-site/Home";
-import Features from "./pages/public-site/Features";
-import Pricing from "./pages/public-site/Pricing";
-import Blog from "./pages/public-site/Blog";
-import FAQ from "./pages/public-site/FAQ";
-import Contact from "./pages/public-site/Contact";
-import About from "./pages/public-site/About";
 import Legal from "./pages/public-site/Legal";
 import Signup from "./pages/public-site/Signup";
 import Login from "./pages/public-site/Login";
@@ -56,6 +49,9 @@ import { BusinessLayout } from "./components/business-admin/BusinessLayout";
 import BusinessDashboard from "./pages/business-admin/BusinessDashboard";
 import BusinessWorkspaces from "./pages/business-admin/BusinessWorkspaces";
 import BusinessPlans from "./pages/business-admin/BusinessPlans";
+import BusinessUsers from "./pages/business-admin/BusinessUsers";
+import BusinessSupport from "./pages/business-admin/BusinessSupport";
+import BusinessFinance from "./pages/business-admin/BusinessFinance";
 import GlobalParticipants from "./pages/business-admin/GlobalParticipants";
 import { ClientLayout } from "./pages/client/layout/ClientLayout";
 import ClientIndex from "./pages/client";
@@ -73,12 +69,6 @@ const App = () => (
           <Routes>
             {/* Public Landing Page */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/features" element={<Features />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/about" element={<About />} />
             <Route path="/legal" element={<Legal />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
@@ -88,9 +78,13 @@ const App = () => (
             <Route path="/register-participant/thank-you" element={<RegisterParticipantThankYou />} />
             {/* Business Admin Routes */}
             <Route path="/business" element={<BusinessLayout />}>
+              <Route index element={<Navigate to="/business/dashboard" replace />} />
               <Route path="dashboard" element={<BusinessDashboard />} />
               <Route path="workspaces" element={<BusinessWorkspaces />} />
               <Route path="plans" element={<BusinessPlans />} />
+              <Route path="users" element={<BusinessUsers />} />
+              <Route path="support" element={<BusinessSupport />} />
+              <Route path="finance" element={<BusinessFinance />} />
               <Route path="global-participants" element={<GlobalParticipants />} />
             </Route>
             

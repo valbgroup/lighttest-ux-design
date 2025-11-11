@@ -30,15 +30,15 @@ export default function StandardSessionManagement() {
   ];
 
   const handleCreateSession = () => {
-    navigate("/tests/session-builder?type=standard");
+    navigate("/client/tests/session-builder?type=standard");
   };
 
   const handleMonitor = (id: number) => {
-    navigate(`/tests/monitoring?type=standard&id=${id}`);
+    navigate(`/client/tests/monitoring?type=standard&id=${id}`);
   };
 
   const handleEdit = (id: number) => {
-    navigate(`/tests/session-builder?type=standard&id=${id}`);
+    navigate(`/client/tests/session-builder?type=standard&id=${id}`);
   };
 
   const handleExport = (name: string, format: string) => {
@@ -58,11 +58,11 @@ export default function StandardSessionManagement() {
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                <BreadcrumbLink href="/client/dashboard">Dashboard</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="/tests/standard">Standard Tests</BreadcrumbLink>
+                <BreadcrumbLink href="/client/tests/standard">Standard Tests</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

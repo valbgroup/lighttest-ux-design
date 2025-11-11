@@ -26,7 +26,7 @@ export default function StandardTestManagement() {
   ];
 
   const handleCreateTest = () => {
-    navigate("/tests/builder?type=standard");
+    navigate("/client/tests/builder?type=standard");
   };
 
   const handleEdit = (id: number) => {
@@ -58,11 +58,11 @@ export default function StandardTestManagement() {
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                <BreadcrumbLink href="/client/dashboard">Dashboard</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="/tests/standard">Standard Tests</BreadcrumbLink>
+                <BreadcrumbLink href="/client/tests/standard">Standard Tests</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

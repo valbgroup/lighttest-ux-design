@@ -1,11 +1,24 @@
 import { useState } from "react";
-import { Plus, Edit, Trash2, Check, X } from "lucide-react";
+import { Plus, Edit, Trash2, Check, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +48,21 @@ interface Plan {
   features: string[];
   popular: boolean;
   active: boolean;
+  maxTests?: number;
+  maxParticipants?: number;
+  maxTeamMembers?: number;
+  annualDiscount?: number;
+  modules?: {
+    masterData: boolean;
+    qcmBuilder: boolean;
+    sessionManagement: boolean;
+    analytics: boolean;
+    participantManagement: boolean;
+    certificates: boolean;
+    financeAccess: boolean;
+    supportAccess: boolean;
+    customBranding: boolean;
+  };
 }
 
 const mockPlans: Plan[] = [
@@ -76,6 +104,32 @@ const mockPlans: Plan[] = [
 export default function BusinessPlans() {
   const [plans, setPlans] = useState<Plan[]>(mockPlans);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [parametersOpen, setParametersOpen] = useState(false);
+  const [modulesOpen, setModulesOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    price: "",
+    currency: "USD",
+    interval: "month" as "month" | "year",
+    features: "",
+    popular: false,
+    maxTests: "",
+    maxParticipants: "",
+    maxTeamMembers: "",
+    annualDiscount: "",
+    modules: {
+      masterData: true,
+      qcmBuilder: true,
+      sessionManagement: true,
+      analytics: true,
+      participantManagement: true,
+      certificates: false,
+      financeAccess: false,
+      supportAccess: false,
+      customBranding: false,
+    },
+  });
 
   return (
     <div className="space-y-6">
@@ -101,27 +155,322 @@ export default function BusinessPlans() {
                 Add a new subscription plan that will be visible on the pricing page
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="space-y-4 py-4 max-h-[600px] overflow-y-auto">
+              {/* Basic Information */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Plan Name</Label>
-                  <Input id="name" placeholder="e.g. Professional" />
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="e.g. Professional"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price</Label>
-                  <Input id="price" type="number" placeholder="79" />
+                  <Label htmlFor="price">Monthly Price</Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    placeholder="79"
+                  />
                 </div>
               </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="currency">Currency</Label>
+                  <Select
+                    value={formData.currency}
+                    onValueChange={(value) => setFormData({ ...formData, currency: value })}
+                  >
+                    <SelectTrigger id="currency">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="USD">USD - US Dollar</SelectItem>
+                      <SelectItem value="DZD">DZD - Algerian Dinar</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="interval">Billing Interval</Label>
+                  <Select
+                    value={formData.interval}
+                    onValueChange={(value: "month" | "year") =>
+                      setFormData({ ...formData, interval: value })
+                    }
+                  >
+                    <SelectTrigger id="interval">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="month">Monthly</SelectItem>
+                      <SelectItem value="year">Yearly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" placeholder="Short description of the plan" />
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Short description of the plan"
+                />
               </div>
+
               <div className="space-y-2">
                 <Label htmlFor="features">Features (one per line)</Label>
-                <Textarea id="features" placeholder="Up to 500 participants&#10;Unlimited tests&#10;Advanced analytics" rows={5} />
+                <Textarea
+                  id="features"
+                  value={formData.features}
+                  onChange={(e) => setFormData({ ...formData, features: e.target.value })}
+                  placeholder="Up to 500 participants&#10;Unlimited tests&#10;Advanced analytics"
+                  rows={4}
+                />
               </div>
+
+              {/* Plan Parameters Section */}
+              <Collapsible open={parametersOpen} onOpenChange={setParametersOpen}>
+                <CollapsibleTrigger asChild>
+                  <Button variant="outline" className="w-full justify-between">
+                    Plan Parameters
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        parametersOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-4 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="maxTests">Max Tests</Label>
+                      <Input
+                        id="maxTests"
+                        type="number"
+                        value={formData.maxTests}
+                        onChange={(e) =>
+                          setFormData({ ...formData, maxTests: e.target.value })
+                        }
+                        placeholder="e.g. 50 (0 = unlimited)"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="maxParticipants">Max Participants</Label>
+                      <Input
+                        id="maxParticipants"
+                        type="number"
+                        value={formData.maxParticipants}
+                        onChange={(e) =>
+                          setFormData({ ...formData, maxParticipants: e.target.value })
+                        }
+                        placeholder="e.g. 500 (0 = unlimited)"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="maxTeamMembers">Max Team Members</Label>
+                      <Input
+                        id="maxTeamMembers"
+                        type="number"
+                        value={formData.maxTeamMembers}
+                        onChange={(e) =>
+                          setFormData({ ...formData, maxTeamMembers: e.target.value })
+                        }
+                        placeholder="e.g. 10"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="annualDiscount">Annual Discount (%)</Label>
+                      <Input
+                        id="annualDiscount"
+                        type="number"
+                        value={formData.annualDiscount}
+                        onChange={(e) =>
+                          setFormData({ ...formData, annualDiscount: e.target.value })
+                        }
+                        placeholder="e.g. 20"
+                      />
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+
+              {/* Features/Modules Activation Section */}
+              <Collapsible open={modulesOpen} onOpenChange={setModulesOpen}>
+                <CollapsibleTrigger asChild>
+                  <Button variant="outline" className="w-full justify-between">
+                    Features Activation
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        modulesOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-4 space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="masterData"
+                      checked={formData.modules.masterData}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: { ...formData.modules, masterData: checked as boolean },
+                        })
+                      }
+                    />
+                    <Label htmlFor="masterData" className="cursor-pointer">
+                      Master Data
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="qcmBuilder"
+                      checked={formData.modules.qcmBuilder}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: { ...formData.modules, qcmBuilder: checked as boolean },
+                        })
+                      }
+                    />
+                    <Label htmlFor="qcmBuilder" className="cursor-pointer">
+                      QCM / Test Builder
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="sessionManagement"
+                      checked={formData.modules.sessionManagement}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: {
+                            ...formData.modules,
+                            sessionManagement: checked as boolean,
+                          },
+                        })
+                      }
+                    />
+                    <Label htmlFor="sessionManagement" className="cursor-pointer">
+                      Session Management
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="analytics"
+                      checked={formData.modules.analytics}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: { ...formData.modules, analytics: checked as boolean },
+                        })
+                      }
+                    />
+                    <Label htmlFor="analytics" className="cursor-pointer">
+                      Analytics
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="participantManagement"
+                      checked={formData.modules.participantManagement}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: {
+                            ...formData.modules,
+                            participantManagement: checked as boolean,
+                          },
+                        })
+                      }
+                    />
+                    <Label htmlFor="participantManagement" className="cursor-pointer">
+                      Participant Management
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="certificates"
+                      checked={formData.modules.certificates}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: { ...formData.modules, certificates: checked as boolean },
+                        })
+                      }
+                    />
+                    <Label htmlFor="certificates" className="cursor-pointer">
+                      Certificates
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="financeAccess"
+                      checked={formData.modules.financeAccess}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: { ...formData.modules, financeAccess: checked as boolean },
+                        })
+                      }
+                    />
+                    <Label htmlFor="financeAccess" className="cursor-pointer">
+                      Finance Access
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="supportAccess"
+                      checked={formData.modules.supportAccess}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: { ...formData.modules, supportAccess: checked as boolean },
+                        })
+                      }
+                    />
+                    <Label htmlFor="supportAccess" className="cursor-pointer">
+                      Support Access
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="customBranding"
+                      checked={formData.modules.customBranding}
+                      onCheckedChange={(checked) =>
+                        setFormData({
+                          ...formData,
+                          modules: {
+                            ...formData.modules,
+                            customBranding: checked as boolean,
+                          },
+                        })
+                      }
+                    />
+                    <Label htmlFor="customBranding" className="cursor-pointer">
+                      Custom Branding
+                    </Label>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+
               <div className="flex items-center space-x-2">
-                <Switch id="popular" />
+                <Switch
+                  id="popular"
+                  checked={formData.popular}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, popular: checked })
+                  }
+                />
                 <Label htmlFor="popular">Mark as popular</Label>
               </div>
             </div>

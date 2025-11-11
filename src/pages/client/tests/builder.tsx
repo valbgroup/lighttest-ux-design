@@ -137,7 +137,7 @@ const TestBuilder = () => {
       title: "Test published successfully",
       description: `"${testName}" is now available for sessions`,
     });
-    navigate("/tests");
+    navigate("/client/tests/standard");
   };
 
   const handleSaveParameters = () => {
@@ -163,7 +163,7 @@ const TestBuilder = () => {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/tests">Test Management</BreadcrumbLink>
+                  <BreadcrumbLink href="/client/tests/standard">Test Management</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
@@ -178,7 +178,7 @@ const TestBuilder = () => {
                 <h1 className="text-3xl font-bold text-foreground">Test Builder</h1>
                 <p className="text-muted-foreground mt-1">Create a new test in {steps.length} simple steps</p>
               </div>
-              <Button variant="outline" onClick={() => navigate("/tests")}>
+              <Button variant="outline" onClick={() => navigate("/client/tests/standard")}>
                 <ChevronLeft className="mr-2 h-4 w-4" />
                 Back to Tests
               </Button>

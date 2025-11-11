@@ -25,7 +25,7 @@ export default function RecruitmentTestManagement() {
   ];
 
   const handleCreateTest = () => {
-    navigate("/tests/builder?type=recruitment");
+    navigate("/client/tests/builder?type=recruitment");
   };
 
   const handleEdit = (id: number) => {
@@ -57,11 +57,11 @@ export default function RecruitmentTestManagement() {
           <Breadcrumb className="mb-6">
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                <BreadcrumbLink href="/client/dashboard">Dashboard</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="/tests/recruitment">Recruitment Tests</BreadcrumbLink>
+                <BreadcrumbLink href="/client/tests/recruitment">Recruitment Tests</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

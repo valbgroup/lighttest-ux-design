@@ -187,9 +187,9 @@ const SessionBuilder = () => {
     
     // Navigate back to appropriate session management page
     if (isRecruitmentSession) {
-      navigate("/tests/recruitment/sessions");
+      navigate("/client/tests/recruitment/sessions");
     } else {
-      navigate("/tests/standard/sessions");
+      navigate("/client/tests/standard/sessions");
     }
   };
 
@@ -200,11 +200,11 @@ const SessionBuilder = () => {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                  <BreadcrumbLink href="/client/dashboard">Dashboard</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink href={isRecruitmentSession ? "/tests/recruitment/sessions" : "/tests/standard/sessions"}>
+                  <BreadcrumbLink href={isRecruitmentSession ? "/client/tests/recruitment/sessions" : "/client/tests/standard/sessions"}>
                     {isRecruitmentSession ? "Recruitment" : "Standard"} Sessions
                   </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -221,7 +221,7 @@ const SessionBuilder = () => {
                 <h1 className="text-3xl font-bold text-foreground">Session Builder</h1>
                 <p className="text-muted-foreground mt-1">Create a multi-test session group</p>
               </div>
-              <Button variant="outline" onClick={() => navigate(isRecruitmentSession ? "/tests/recruitment/sessions" : "/tests/standard/sessions")}>
+              <Button variant="outline" onClick={() => navigate(isRecruitmentSession ? "/client/tests/recruitment/sessions" : "/client/tests/standard/sessions")}>
                 <ChevronLeft className="mr-2 h-4 w-4" />
                 Back to Sessions
               </Button>
