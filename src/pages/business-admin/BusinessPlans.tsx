@@ -557,6 +557,7 @@ export default function BusinessPlans() {
             </div>
           </div>
         </CardHeader>
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
