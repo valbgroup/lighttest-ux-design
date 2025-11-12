@@ -53,6 +53,7 @@ import BusinessUsers from "./pages/business-admin/BusinessUsers";
 import BusinessSupport from "./pages/business-admin/BusinessSupport";
 import BusinessFinance from "./pages/business-admin/BusinessFinance";
 import GlobalParticipants from "./pages/business-admin/GlobalParticipants";
+import BusinessSettings from "./pages/business-admin/BusinessSettings";
 import { ClientLayout } from "./pages/client/layout/ClientLayout";
 import ClientIndex from "./pages/client";
 import LandingPage from "./pages/public-site/LandingPage";
@@ -86,6 +87,7 @@ const App = () => (
               <Route path="support" element={<BusinessSupport />} />
               <Route path="finance" element={<BusinessFinance />} />
               <Route path="global-participants" element={<GlobalParticipants />} />
+              <Route path="settings" element={<BusinessSettings />} />
             </Route>
             
             {/* Workspace/Client Backoffice Routes */}
