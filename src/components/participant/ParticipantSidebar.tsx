@@ -8,8 +8,9 @@ const menuItems = [
   { title: "My Results", url: "/participant/results", icon: BarChart3 },
   { title: "My Certificates", url: "/participant/certificates", icon: Award },
   { title: "Settings", url: "/participant/settings", icon: Settings },
-  { title: "Help", url: "/participant/help", icon: HelpCircle },
 ];
+
+const helpMenuItem = { title: "Help", url: "/participant/help", icon: HelpCircle };
 
 export const ParticipantSidebar = () => {
   return (
@@ -40,6 +41,20 @@ export const ParticipantSidebar = () => {
           );
         })}
       </nav>
+
+      <div className="mt-auto border-t p-4">
+        <NavLink
+          to={helpMenuItem.url}
+          className={cn(
+            "flex items-center gap-3 px-4 py-3 rounded-lg transition-all",
+            "hover:bg-accent hover:text-accent-foreground"
+          )}
+          activeClassName="bg-gradient-to-r from-primary/10 to-purple-600/10 text-primary font-medium"
+        >
+          <helpMenuItem.icon className="h-5 w-5" />
+          <span>{helpMenuItem.title}</span>
+        </NavLink>
+      </div>
     </aside>
   );
 };

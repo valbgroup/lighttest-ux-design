@@ -43,11 +43,14 @@ interface Plan {
   name: string;
   description: string;
   price: number;
+  priceDZD: number;
+  priceUSD: number;
   currency: string;
   interval: "month" | "year";
   features: string[];
   popular: boolean;
   active: boolean;
+  category: "Education" | "Professional";
   maxTests?: number;
   maxParticipants?: number;
   maxTeamMembers?: number;
@@ -57,6 +60,7 @@ interface Plan {
     qcmBuilder: boolean;
     sessionManagement: boolean;
     analytics: boolean;
+    recruitmentTests: boolean;
     participantManagement: boolean;
     certificates: boolean;
     financeAccess: boolean;
@@ -68,34 +72,43 @@ interface Plan {
 const mockPlans: Plan[] = [
   {
     id: "1",
-    name: "Starter",
-    description: "Perfect for small teams and individual educators",
+    name: "Education Starter",
+    description: "Perfect for schools and individual educators",
     price: 29,
+    priceDZD: 3900,
+    priceUSD: 29,
     currency: "USD",
     interval: "month",
+    category: "Education",
     features: ["Up to 100 participants", "10 active tests", "Basic analytics", "Email support"],
     popular: false,
     active: true,
   },
   {
     id: "2",
-    name: "Professional",
-    description: "Best for growing organizations and training centers",
+    name: "Professional Plan",
+    description: "Best for recruitment and HR departments",
     price: 79,
+    priceDZD: 10500,
+    priceUSD: 79,
     currency: "USD",
     interval: "month",
-    features: ["Up to 500 participants", "Unlimited tests", "Advanced analytics", "Priority support", "Custom branding"],
+    category: "Professional",
+    features: ["Up to 500 participants", "Unlimited tests", "Recruitment tests", "Advanced analytics", "Priority support"],
     popular: true,
     active: true,
   },
   {
     id: "3",
-    name: "Enterprise",
-    description: "For large organizations with advanced needs",
-    price: 199,
+    name: "Education Pro",
+    description: "For universities and training centers",
+    price: 99,
+    priceDZD: 13200,
+    priceUSD: 99,
     currency: "USD",
     interval: "month",
-    features: ["Unlimited participants", "Unlimited tests", "Custom analytics", "24/7 support", "White-label", "API access", "Dedicated account manager"],
+    category: "Education",
+    features: ["Unlimited participants", "Unlimited tests", "Custom analytics", "Certificates", "Priority support"],
     popular: false,
     active: true,
   },
@@ -106,11 +119,14 @@ export default function BusinessPlans() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [parametersOpen, setParametersOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"all" | "Education" | "Professional">("all");
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    price: "",
+    priceDZD: "",
+    priceUSD: "",
     currency: "USD",
+    category: "Education" as "Education" | "Professional",
     interval: "month" as "month" | "year",
     features: "",
     popular: false,
@@ -123,6 +139,7 @@ export default function BusinessPlans() {
       qcmBuilder: true,
       sessionManagement: true,
       analytics: true,
+      recruitmentTests: false,
       participantManagement: true,
       certificates: false,
       financeAccess: false,
@@ -130,6 +147,10 @@ export default function BusinessPlans() {
       customBranding: false,
     },
   });
+
+  const filteredPlans = plans.filter(plan => 
+    activeTab === "all" ? true : plan.category === activeTab
+  );
 
   return (
     <div className="space-y-6">
@@ -168,49 +189,44 @@ export default function BusinessPlans() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="price">Monthly Price</Label>
-                  <Input
-                    id="price"
-                    type="number"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="79"
-                  />
+                  <Label htmlFor="category">Plan Category *</Label>
+                  <Select
+                    value={formData.category}
+                    onValueChange={(value: "Education" | "Professional") =>
+                      setFormData({ ...formData, category: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Education">🏫 Education</SelectItem>
+                      <SelectItem value="Professional">💼 Professional</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="currency">Currency</Label>
-                  <Select
-                    value={formData.currency}
-                    onValueChange={(value) => setFormData({ ...formData, currency: value })}
-                  >
-                    <SelectTrigger id="currency">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="USD">USD - US Dollar</SelectItem>
-                      <SelectItem value="DZD">DZD - Algerian Dinar</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="priceDZD">Monthly Price (DZD) *</Label>
+                  <Input
+                    id="priceDZD"
+                    type="number"
+                    value={formData.priceDZD}
+                    onChange={(e) => setFormData({ ...formData, priceDZD: e.target.value })}
+                    placeholder="3900"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="interval">Billing Interval</Label>
-                  <Select
-                    value={formData.interval}
-                    onValueChange={(value: "month" | "year") =>
-                      setFormData({ ...formData, interval: value })
-                    }
-                  >
-                    <SelectTrigger id="interval">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="month">Monthly</SelectItem>
-                      <SelectItem value="year">Yearly</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="priceUSD">Monthly Price (USD) *</Label>
+                  <Input
+                    id="priceUSD"
+                    type="number"
+                    value={formData.priceUSD}
+                    onChange={(e) => setFormData({ ...formData, priceUSD: e.target.value })}
+                    placeholder="29"
+                  />
                 </div>
               </div>
 
@@ -506,11 +522,11 @@ export default function BusinessPlans() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg Price</CardTitle>
+            <CardTitle className="text-sm font-medium">Avg Price (USD)</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${Math.round(plans.reduce((acc, p) => acc + p.price, 0) / plans.length)}
+              ${Math.round(plans.reduce((acc, p) => acc + p.priceUSD, 0) / plans.length)}
             </div>
             <p className="text-xs text-muted-foreground">Per month</p>
           </CardContent>
@@ -529,12 +545,18 @@ export default function BusinessPlans() {
       {/* Plans Table */}
       <Card>
         <CardHeader>
-          <CardTitle>All Plans</CardTitle>
-          <CardDescription>
-            Manage pricing plans that appear on your public website
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>All Plans</CardTitle>
+              <CardDescription>Manage pricing plans that appear on your public website</CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Button variant={activeTab === "all" ? "default" : "outline"} size="sm" onClick={() => setActiveTab("all")}>All</Button>
+              <Button variant={activeTab === "Education" ? "default" : "outline"} size="sm" onClick={() => setActiveTab("Education")}>🏫 Education</Button>
+              <Button variant={activeTab === "Professional" ? "default" : "outline"} size="sm" onClick={() => setActiveTab("Professional")}>💼 Professional</Button>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
@@ -546,8 +568,8 @@ export default function BusinessPlans() {
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {plans.map((plan) => (
+          <TableBody>
+            {filteredPlans.map((plan) => (
                 <TableRow key={plan.id}>
                   <TableCell>
                     <div className="flex items-center gap-2">

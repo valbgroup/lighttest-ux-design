@@ -184,7 +184,7 @@ const QCM = () => {
   
   const [questions, setQuestions] = useState<Question[]>([
     {
-      id: "1",
+      id: "QCM-001",
       title: "What is React?",
       statement: "Explain the core concept of React",
       image: null,

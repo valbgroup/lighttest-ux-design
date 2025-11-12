@@ -40,7 +40,7 @@ interface User {
   id: string;
   name: string;
   email: string;
-  role: "SuperAdmin" | "Manager" | "Finance" | "Support" | "Viewer";
+  role: "Super Admin" | "Admin" | "Finance" | "Support" | "Audit";
   status: "Active" | "Suspended" | "Disabled";
   lastLogin: string;
 }
@@ -50,7 +50,7 @@ const mockUsers: User[] = [
     id: "1",
     name: "Ahmed Benali",
     email: "ahmed.benali@val.dz",
-    role: "SuperAdmin",
+    role: "Super Admin",
     status: "Active",
     lastLogin: "2025-01-15 10:30",
   },
@@ -58,7 +58,7 @@ const mockUsers: User[] = [
     id: "2",
     name: "Fatima Zohra",
     email: "f.zohra@val.dz",
-    role: "Manager",
+    role: "Admin",
     status: "Active",
     lastLogin: "2025-01-14 16:45",
   },
@@ -78,6 +78,14 @@ const mockUsers: User[] = [
     status: "Active",
     lastLogin: "2025-01-13 14:20",
   },
+  {
+    id: "5",
+    name: "Samir Ouali",
+    email: "s.ouali@val.dz",
+    role: "Audit",
+    status: "Active",
+    lastLogin: "2025-01-15 08:00",
+  },
 ];
 
 export default function BusinessUsers() {
@@ -90,7 +98,7 @@ export default function BusinessUsers() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    role: "Viewer" as User["role"],
+    role: "Audit" as User["role"],
     password: "",
   });
 
@@ -114,7 +122,7 @@ export default function BusinessUsers() {
       });
     } else {
       setEditingUser(null);
-      setFormData({ name: "", email: "", role: "Viewer", password: "" });
+      setFormData({ name: "", email: "", role: "Audit", password: "" });
     }
     setIsDialogOpen(true);
   };
@@ -158,10 +166,16 @@ export default function BusinessUsers() {
 
   const getRoleBadgeVariant = (role: User["role"]) => {
     switch (role) {
-      case "SuperAdmin":
+      case "Super Admin":
         return "destructive";
-      case "Manager":
+      case "Admin":
         return "default";
+      case "Finance":
+        return "secondary";
+      case "Support":
+        return "outline";
+      case "Audit":
+        return "secondary";
       default:
         return "secondary";
     }
@@ -214,11 +228,11 @@ export default function BusinessUsers() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="SuperAdmin">SuperAdmin</SelectItem>
-              <SelectItem value="Manager">Manager</SelectItem>
-              <SelectItem value="Finance">Finance</SelectItem>
-              <SelectItem value="Support">Support</SelectItem>
-              <SelectItem value="Viewer">Viewer</SelectItem>
+              <SelectItem value="Super Admin">🧠 Super Admin</SelectItem>
+              <SelectItem value="Admin">🧩 Admin</SelectItem>
+              <SelectItem value="Finance">💰 Finance</SelectItem>
+              <SelectItem value="Support">💬 Support</SelectItem>
+              <SelectItem value="Audit">🧾 Audit</SelectItem>
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -269,7 +283,7 @@ export default function BusinessUsers() {
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent align="end" className="bg-background">
                       <DropdownMenuItem onClick={() => handleOpenDialog(user)}>
                         <UserPlus className="mr-2 h-4 w-4" />
                         Edit
@@ -339,11 +353,11 @@ export default function BusinessUsers() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Viewer">Viewer</SelectItem>
-                  <SelectItem value="Support">Support</SelectItem>
-                  <SelectItem value="Finance">Finance</SelectItem>
-                  <SelectItem value="Manager">Manager</SelectItem>
-                  <SelectItem value="SuperAdmin">SuperAdmin</SelectItem>
+                  <SelectItem value="Audit">🧾 Audit (Read-only)</SelectItem>
+                  <SelectItem value="Support">💬 Support</SelectItem>
+                  <SelectItem value="Finance">💰 Finance</SelectItem>
+                  <SelectItem value="Admin">🧩 Admin</SelectItem>
+                  <SelectItem value="Super Admin">🧠 Super Admin (Full Access)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

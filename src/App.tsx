@@ -57,6 +57,8 @@ import BusinessSettings from "./pages/business-admin/BusinessSettings";
 import { ClientLayout } from "./pages/client/layout/ClientLayout";
 import ClientIndex from "./pages/client";
 import LandingPage from "./pages/public-site/LandingPage";
+import ClientHelp from "./pages/client/help";
+import ParticipantsTickets from "./pages/client/participants-tickets";
 
 const queryClient = new QueryClient();
 
@@ -108,6 +110,8 @@ const App = () => (
               <Route path="tests/monitoring" element={<SessionMonitoring />} />
               <Route path="tests/archive" element={<SessionArchive />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="help" element={<ClientHelp />} />
+              <Route path="participants-tickets" element={<ParticipantsTickets />} />
               <Route path="workspace/team" element={<Team />} />
               <Route path="workspace/participants" element={<WorkspaceParticipants />} />
               <Route path="workspace/settings" element={<WorkspaceSettings />} />

@@ -14,7 +14,8 @@ import {
   ChevronDown,
   Building2,
   ClipboardList,
-  History
+  History,
+  HelpCircle
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useUserProfile } from "@/contexts/UserProfileContext";
@@ -247,6 +248,20 @@ export function ClientSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
 
+              {/* Participants Tickets */}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <NavLink 
+                    to="/client/participants-tickets"
+                    className="hover:bg-muted/50"
+                    activeClassName="bg-primary/10 text-primary font-medium"
+                  >
+                    <ClipboardList className="h-5 w-5" />
+                    {!collapsed && <span>Participants Tickets</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
               {/* Workspace */}
               <Collapsible
                 open={workspaceOpen}
@@ -320,6 +335,26 @@ export function ClientSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      {/* Help Menu (Bottom) */}
+      <SidebarGroup className="mt-auto">
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <NavLink 
+                  to="/client/help"
+                  className="hover:bg-muted/50"
+                  activeClassName="bg-primary/10 text-primary font-medium"
+                >
+                  <HelpCircle className="h-5 w-5" />
+                  {!collapsed && <span>Help</span>}
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
 
       {/* Footer */}
       {!collapsed && (
