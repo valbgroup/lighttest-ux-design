@@ -252,62 +252,53 @@ export default function LandingPage() {
             </ToggleGroup>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={category}
-              initial={{ rotateY: -90, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              exit={{ rotateY: 90, opacity: 0 }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
-              style={{ transformStyle: "preserve-3d" }}
-              className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <AnimatePresence mode="wait">
               {filteredPlans.map((plan) => (
-                <Card key={plan.id} className={plan.popular ? "border-primary shadow-lg" : ""}>
-                  <CardHeader>
-                    {plan.popular && (
-                      <Badge className="w-fit mb-2">Most Popular</Badge>
-                    )}
-                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                    <CardDescription>{plan.description}</CardDescription>
-                    <div className="mt-4">
-                      <div className="mb-2">
-                        <span className="text-4xl font-bold">${plan.priceUSD}</span>
-                        <span className="text-muted-foreground">/month</span>
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        <span className="font-semibold">${getYearlyPrice(plan.priceUSD, plan.yearlyDiscountPercent)}/month</span>
-                        <span className="opacity-75"> (billed yearly, save {plan.yearlyDiscountPercent}%)</span>
-                      </div>
-                      <div className="mt-2 pt-2 border-t border-border/50">
-                        <div className="text-sm">
-                          <span className="font-semibold">{plan.priceDZD.toLocaleString()} DA</span>
+                <motion.div
+                  key={category + plan.id}
+                  initial={{ rotateY: -90, opacity: 0 }}
+                  animate={{ rotateY: 0, opacity: 1 }}
+                  exit={{ rotateY: 90, opacity: 0 }}
+                  transition={{ duration: 0.5, ease: "easeInOut" }}
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  <Card className={plan.popular ? "border-primary shadow-lg" : ""}>
+                    <CardHeader>
+                      {plan.popular && (
+                        <Badge className="w-fit mb-2">Most Popular</Badge>
+                      )}
+                      <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                      <CardDescription>{plan.description}</CardDescription>
+                      <div className="mt-4">
+                        <div className="mb-2">
+                          <span className="text-4xl font-bold">${plan.priceUSD}</span>
                           <span className="text-muted-foreground">/month</span>
                         </div>
-                        <div className="text-xs text-muted-foreground">
-                          <span className="font-semibold">{Math.round(plan.priceDZD * (1 - plan.yearlyDiscountPercent / 100)).toLocaleString()} DA</span>
-                          <span className="opacity-75"> (yearly)</span>
+                        <div className="text-sm text-muted-foreground">
+                          <span className="font-semibold">${getYearlyPrice(plan.priceUSD, plan.yearlyDiscountPercent)}/month</span>
+                          <span className="opacity-75"> (billed yearly, save {plan.yearlyDiscountPercent}%)</span>
                         </div>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <ul className="space-y-2">
-                      {plan.features.map((feature, fIdx) => (
-                        <li key={fIdx} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                          <span className="text-sm">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Button className="w-full" variant={plan.popular ? "default" : "outline"} asChild>
-                      <Link to="/signup">Get Started</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <ul className="space-y-2">
+                        {plan.features.map((feature, fIdx) => (
+                          <li key={fIdx} className="flex items-start gap-2">
+                            <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                            <span className="text-sm">{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <Button className="w-full" variant={plan.popular ? "default" : "outline"} asChild>
+                        <Link to="/signup">Get Started</Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
-            </motion.div>
-          </AnimatePresence>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
