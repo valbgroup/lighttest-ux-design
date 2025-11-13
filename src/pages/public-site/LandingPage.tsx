@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { 
   CheckCircle2, 
@@ -12,37 +13,93 @@ import {
   Award,
   Lock
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export default function LandingPage() {
-  const plans = [
+  const [category, setCategory] = useState<"education" | "professional">("professional");
+
+  const allPlans = [
     {
-      name: "Starter",
-      price: 29,
-      description: "Perfect for small teams",
+      id: 1,
+      category: "education",
+      name: "Starter Edu",
+      description: "Perfect for schools and small academic teams",
+      priceUSD: 29,
+      priceDZD: 3900,
+      yearlyDiscountPercent: 20,
       features: ["Up to 100 participants", "10 active tests", "Basic analytics", "Email support"],
       popular: false,
     },
     {
-      name: "Professional",
-      price: 79,
-      description: "Best for growing organizations",
+      id: 2,
+      category: "education",
+      name: "Professional Edu",
+      description: "Best for growing educational institutions",
+      priceUSD: 69,
+      priceDZD: 9200,
+      yearlyDiscountPercent: 25,
       features: ["Up to 500 participants", "Unlimited tests", "Advanced analytics", "Priority support", "Custom branding"],
       popular: true,
     },
     {
-      name: "Enterprise",
-      price: 199,
-      description: "For large organizations",
+      id: 3,
+      category: "education",
+      name: "Enterprise Edu",
+      description: "For large universities and academies",
+      priceUSD: 179,
+      priceDZD: 24000,
+      yearlyDiscountPercent: 30,
       features: ["Unlimited participants", "Unlimited tests", "Custom analytics", "24/7 support", "White-label", "API access"],
       popular: false,
     },
+    {
+      id: 4,
+      category: "professional",
+      name: "Starter Pro",
+      description: "Perfect for small businesses",
+      priceUSD: 39,
+      priceDZD: 5200,
+      yearlyDiscountPercent: 20,
+      features: ["Up to 100 participants", "15 active tests", "Recruitment tests", "Analytics", "Email support"],
+      popular: false,
+    },
+    {
+      id: 5,
+      category: "professional",
+      name: "Professional",
+      description: "Best for growing organizations",
+      priceUSD: 79,
+      priceDZD: 10900,
+      yearlyDiscountPercent: 25,
+      features: ["Up to 500 participants", "Unlimited tests", "Recruitment tests", "Advanced analytics", "Priority support"],
+      popular: true,
+    },
+    {
+      id: 6,
+      category: "professional",
+      name: "Enterprise",
+      description: "For large organizations",
+      priceUSD: 199,
+      priceDZD: 27000,
+      yearlyDiscountPercent: 30,
+      features: ["Unlimited participants", "Unlimited tests", "Recruitment tests", "Custom analytics", "24/7 support", "White-label"],
+      popular: false,
+    },
   ];
+
+  const filteredPlans = allPlans.filter(p => p.category === category);
+
+  const getYearlyPrice = (price: number, discountPercent: number) => {
+    const discounted = price * (1 - discountPercent / 100);
+    return discounted.toFixed(2);
+  };
 
   const features = [
     { icon: FileText, title: "QCM Tests", description: "Multiple choice questions with 4 options" },
@@ -173,42 +230,84 @@ export default function LandingPage() {
       {/* Pricing Section */}
       <section id="pricing" className="py-20 bg-muted/20">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
+          <div className="text-center mb-8">
             <h2 className="text-3xl md:text-5xl font-bold mb-4">Simple, Transparent Pricing</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-6">
               Choose the perfect plan for your organization
             </p>
+            
+            {/* Category Toggle */}
+            <ToggleGroup 
+              type="single" 
+              value={category} 
+              onValueChange={(value) => value && setCategory(value as "education" | "professional")}
+              className="justify-center"
+            >
+              <ToggleGroupItem value="education" aria-label="Education plans" className="px-6 py-2">
+                🏫 Education
+              </ToggleGroupItem>
+              <ToggleGroupItem value="professional" aria-label="Professional plans" className="px-6 py-2">
+                💼 Professional
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {plans.map((plan, idx) => (
-              <Card key={idx} className={plan.popular ? "border-primary shadow-lg" : ""}>
-                <CardHeader>
-                  {plan.popular && (
-                    <Badge className="w-fit mb-2">Most Popular</Badge>
-                  )}
-                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <CardDescription>{plan.description}</CardDescription>
-                  <div className="mt-4">
-                    <span className="text-4xl font-bold">${plan.price}</span>
-                    <span className="text-muted-foreground">/month</span>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2">
-                    {plan.features.map((feature, fIdx) => (
-                      <li key={fIdx} className="flex items-start gap-2">
-                        <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span className="text-sm">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button className="w-full" variant={plan.popular ? "default" : "outline"} asChild>
-                    <Link to="/signup">Get Started</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={category}
+              initial={{ rotateY: -90, opacity: 0 }}
+              animate={{ rotateY: 0, opacity: 1 }}
+              exit={{ rotateY: 90, opacity: 0 }}
+              transition={{ duration: 0.5, ease: "easeInOut" }}
+              style={{ transformStyle: "preserve-3d" }}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto"
+            >
+              {filteredPlans.map((plan) => (
+                <Card key={plan.id} className={plan.popular ? "border-primary shadow-lg" : ""}>
+                  <CardHeader>
+                    {plan.popular && (
+                      <Badge className="w-fit mb-2">Most Popular</Badge>
+                    )}
+                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                    <CardDescription>{plan.description}</CardDescription>
+                    <div className="mt-4">
+                      <div className="mb-2">
+                        <span className="text-4xl font-bold">${plan.priceUSD}</span>
+                        <span className="text-muted-foreground">/month</span>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        <span className="font-semibold">${getYearlyPrice(plan.priceUSD, plan.yearlyDiscountPercent)}/month</span>
+                        <span className="opacity-75"> (billed yearly, save {plan.yearlyDiscountPercent}%)</span>
+                      </div>
+                      <div className="mt-2 pt-2 border-t border-border/50">
+                        <div className="text-sm">
+                          <span className="font-semibold">{plan.priceDZD.toLocaleString()} DA</span>
+                          <span className="text-muted-foreground">/month</span>
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          <span className="font-semibold">{Math.round(plan.priceDZD * (1 - plan.yearlyDiscountPercent / 100)).toLocaleString()} DA</span>
+                          <span className="opacity-75"> (yearly)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <ul className="space-y-2">
+                      {plan.features.map((feature, fIdx) => (
+                        <li key={fIdx} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                          <span className="text-sm">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button className="w-full" variant={plan.popular ? "default" : "outline"} asChild>
+                      <Link to="/signup">Get Started</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
