@@ -27,70 +27,78 @@ export default function LandingPage() {
 
   const allPlans = [
     {
-      id: 1,
+      id: "trial-edu",
+      category: "education",
+      name: "Education Trial",
+      description: "Try LightTest for free - perfect for educators",
+      priceUSD: 0,
+      isTrial: true,
+      trialDuration: 14,
+      trialMaxQCM: 30,
+      trialMaxTests: 1,
+      trialMaxParticipants: 10,
+      trialAnalyticsEnabled: false,
+      trialRecruitmentEnabled: false,
+      yearlyDiscountPercent: 0,
+      features: ["14-day free trial", "Up to 10 participants", "1 active test", "30 QCM questions", "Email support"],
+      popular: false,
+    },
+    {
+      id: "1",
       category: "education",
       name: "Starter Edu",
       description: "Perfect for schools and small academic teams",
       priceUSD: 29,
-      priceDZD: 3900,
       yearlyDiscountPercent: 20,
       features: ["Up to 100 participants", "10 active tests", "Basic analytics", "Email support"],
       popular: false,
     },
     {
-      id: 2,
+      id: "2",
       category: "education",
       name: "Professional Edu",
       description: "Best for growing educational institutions",
       priceUSD: 69,
-      priceDZD: 9200,
       yearlyDiscountPercent: 25,
       features: ["Up to 500 participants", "Unlimited tests", "Advanced analytics", "Priority support", "Custom branding"],
       popular: true,
     },
     {
-      id: 3,
-      category: "education",
-      name: "Enterprise Edu",
-      description: "For large universities and academies",
-      priceUSD: 179,
-      priceDZD: 24000,
-      yearlyDiscountPercent: 30,
-      features: ["Unlimited participants", "Unlimited tests", "Custom analytics", "24/7 support", "White-label", "API access"],
+      id: "trial-pro",
+      category: "professional",
+      name: "Professional Trial",
+      description: "Try our professional features risk-free",
+      priceUSD: 0,
+      isTrial: true,
+      trialDuration: 14,
+      trialMaxQCM: 50,
+      trialMaxTests: 2,
+      trialMaxParticipants: 25,
+      trialAnalyticsEnabled: true,
+      trialRecruitmentEnabled: true,
+      yearlyDiscountPercent: 0,
+      features: ["14-day free trial", "Up to 25 participants", "2 active tests", "50 QCM questions", "Basic analytics", "Recruitment tests"],
       popular: false,
     },
     {
-      id: 4,
+      id: "4",
       category: "professional",
       name: "Starter Pro",
       description: "Perfect for small businesses",
       priceUSD: 39,
-      priceDZD: 5200,
       yearlyDiscountPercent: 20,
       features: ["Up to 100 participants", "15 active tests", "Recruitment tests", "Analytics", "Email support"],
       popular: false,
     },
     {
-      id: 5,
+      id: "5",
       category: "professional",
       name: "Professional",
       description: "Best for growing organizations",
       priceUSD: 79,
-      priceDZD: 10900,
       yearlyDiscountPercent: 25,
       features: ["Up to 500 participants", "Unlimited tests", "Recruitment tests", "Advanced analytics", "Priority support"],
       popular: true,
-    },
-    {
-      id: 6,
-      category: "professional",
-      name: "Enterprise",
-      description: "For large organizations",
-      priceUSD: 199,
-      priceDZD: 27000,
-      yearlyDiscountPercent: 30,
-      features: ["Unlimited participants", "Unlimited tests", "Recruitment tests", "Custom analytics", "24/7 support", "White-label"],
-      popular: false,
     },
   ];
 
@@ -271,14 +279,27 @@ export default function LandingPage() {
                       <CardTitle className="text-2xl">{plan.name}</CardTitle>
                       <CardDescription>{plan.description}</CardDescription>
                       <div className="mt-4">
-                        <div className="mb-2">
-                          <span className="text-4xl font-bold">${plan.priceUSD}</span>
-                          <span className="text-muted-foreground">/month</span>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          <span className="font-semibold">${getYearlyPrice(plan.priceUSD, plan.yearlyDiscountPercent)}/month</span>
-                          <span className="opacity-75"> (billed yearly, save {plan.yearlyDiscountPercent}%)</span>
-                        </div>
+                        {plan.isTrial ? (
+                          <>
+                            <div className="mb-2">
+                              <span className="text-4xl font-bold text-primary">Free</span>
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {plan.trialDuration} days trial • No credit card required
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="mb-2">
+                              <span className="text-4xl font-bold">${plan.priceUSD}</span>
+                              <span className="text-muted-foreground">/month</span>
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              <span className="font-semibold">${getYearlyPrice(plan.priceUSD, plan.yearlyDiscountPercent)}/month</span>
+                              <span className="opacity-75"> (billed yearly, save {plan.yearlyDiscountPercent}%)</span>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -291,7 +312,9 @@ export default function LandingPage() {
                         ))}
                       </ul>
                       <Button className="w-full" variant={plan.popular ? "default" : "outline"} asChild>
-                        <Link to="/signup">Get Started</Link>
+                        <Link to={`/signup?planId=${plan.id}`}>
+                          {plan.isTrial ? "Start Free Trial" : "Get Started"}
+                        </Link>
                       </Button>
                     </CardContent>
                   </Card>

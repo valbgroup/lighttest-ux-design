@@ -51,6 +51,15 @@ interface Plan {
   popular: boolean;
   active: boolean;
   category: "Education" | "Professional";
+  isTrial?: boolean;
+  trialDuration?: number;
+  trialMaxQCM?: number;
+  trialMaxTests?: number;
+  trialMaxParticipants?: number;
+  trialAnalyticsEnabled?: boolean;
+  trialRecruitmentEnabled?: boolean;
+  trialRestrictions?: string;
+  yearlyDiscountPercent?: number;
   maxTests?: number;
   maxParticipants?: number;
   maxTeamMembers?: number;
@@ -71,12 +80,55 @@ interface Plan {
 
 const mockPlans: Plan[] = [
   {
+    id: "trial-edu",
+    name: "Education Trial",
+    description: "Try LightTest for free - perfect for educators",
+    price: 0,
+    priceDZD: 0,
+    priceUSD: 0,
+    currency: "USD",
+    interval: "month",
+    category: "Education",
+    isTrial: true,
+    trialDuration: 14,
+    trialMaxQCM: 30,
+    trialMaxTests: 1,
+    trialMaxParticipants: 10,
+    trialAnalyticsEnabled: false,
+    trialRecruitmentEnabled: false,
+    features: ["14-day free trial", "Up to 10 participants", "1 active test", "30 QCM questions", "Email support"],
+    popular: false,
+    active: true,
+  },
+  {
+    id: "trial-pro",
+    name: "Professional Trial",
+    description: "Try our professional features risk-free",
+    price: 0,
+    priceDZD: 0,
+    priceUSD: 0,
+    currency: "USD",
+    interval: "month",
+    category: "Professional",
+    isTrial: true,
+    trialDuration: 14,
+    trialMaxQCM: 50,
+    trialMaxTests: 2,
+    trialMaxParticipants: 25,
+    trialAnalyticsEnabled: true,
+    trialRecruitmentEnabled: true,
+    features: ["14-day free trial", "Up to 25 participants", "2 active tests", "50 QCM questions", "Basic analytics", "Recruitment tests"],
+    popular: false,
+    active: true,
+  },
+  {
     id: "1",
     name: "Education Starter",
     description: "Perfect for schools and individual educators",
     price: 29,
     priceDZD: 3900,
     priceUSD: 29,
+    yearlyDiscountPercent: 20,
     currency: "USD",
     interval: "month",
     category: "Education",
@@ -91,6 +143,7 @@ const mockPlans: Plan[] = [
     price: 79,
     priceDZD: 10500,
     priceUSD: 79,
+    yearlyDiscountPercent: 25,
     currency: "USD",
     interval: "month",
     category: "Professional",
@@ -105,6 +158,7 @@ const mockPlans: Plan[] = [
     price: 99,
     priceDZD: 13200,
     priceUSD: 99,
+    yearlyDiscountPercent: 20,
     currency: "USD",
     interval: "month",
     category: "Education",
@@ -130,6 +184,15 @@ export default function BusinessPlans() {
     interval: "month" as "month" | "year",
     features: "",
     popular: false,
+    isTrial: false,
+    trialDuration: "14",
+    trialMaxQCM: "30",
+    trialMaxTests: "1",
+    trialMaxParticipants: "10",
+    trialAnalyticsEnabled: false,
+    trialRecruitmentEnabled: false,
+    trialRestrictions: "",
+    yearlyDiscountPercent: "",
     maxTests: "",
     maxParticipants: "",
     maxTeamMembers: "",
@@ -206,29 +269,147 @@ export default function BusinessPlans() {
                   </Select>
                 </div>
               </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="priceDZD">Monthly Price (DZD) *</Label>
-                  <Input
-                    id="priceDZD"
-                    type="number"
-                    value={formData.priceDZD}
-                    onChange={(e) => setFormData({ ...formData, priceDZD: e.target.value })}
-                    placeholder="3900"
-                  />
+
+              {/* Trial Plan Toggle */}
+              <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
+                <div className="space-y-0.5">
+                  <Label htmlFor="isTrial" className="text-base font-semibold">
+                    Is Trial Plan
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Enable this for free trial plans (pricing will be disabled)
+                  </p>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="priceUSD">Monthly Price (USD) *</Label>
-                  <Input
-                    id="priceUSD"
-                    type="number"
-                    value={formData.priceUSD}
-                    onChange={(e) => setFormData({ ...formData, priceUSD: e.target.value })}
-                    placeholder="29"
-                  />
-                </div>
+                <Switch
+                  id="isTrial"
+                  checked={formData.isTrial}
+                  onCheckedChange={(checked) => setFormData({ ...formData, isTrial: checked })}
+                />
               </div>
+
+              {/* Pricing Fields - Only for Paid Plans */}
+              {!formData.isTrial && (
+                <>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="priceDZD">Monthly Price (DZD) *</Label>
+                      <Input
+                        id="priceDZD"
+                        type="number"
+                        value={formData.priceDZD}
+                        onChange={(e) => setFormData({ ...formData, priceDZD: e.target.value })}
+                        placeholder="3900"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="priceUSD">Monthly Price (USD) *</Label>
+                      <Input
+                        id="priceUSD"
+                        type="number"
+                        value={formData.priceUSD}
+                        onChange={(e) => setFormData({ ...formData, priceUSD: e.target.value })}
+                        placeholder="29"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="yearlyDiscountPercent">Yearly Discount (%) *</Label>
+                    <Input
+                      id="yearlyDiscountPercent"
+                      type="number"
+                      value={formData.yearlyDiscountPercent}
+                      onChange={(e) => setFormData({ ...formData, yearlyDiscountPercent: e.target.value })}
+                      placeholder="20"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Discount applied when billed yearly (e.g., 20 = 20% off)
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {/* Trial Parameters - Only for Trial Plans */}
+              {formData.isTrial && (
+                <div className="space-y-4 p-4 border rounded-lg bg-blue-50 dark:bg-blue-950/20">
+                  <h4 className="font-semibold text-sm">Trial Parameters</h4>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="trialDuration">Trial Duration (days) *</Label>
+                      <Input
+                        id="trialDuration"
+                        type="number"
+                        value={formData.trialDuration}
+                        onChange={(e) => setFormData({ ...formData, trialDuration: e.target.value })}
+                        placeholder="14"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="trialMaxQCM">Max QCM Items *</Label>
+                      <Input
+                        id="trialMaxQCM"
+                        type="number"
+                        value={formData.trialMaxQCM}
+                        onChange={(e) => setFormData({ ...formData, trialMaxQCM: e.target.value })}
+                        placeholder="30"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="trialMaxTests">Max Tests *</Label>
+                      <Input
+                        id="trialMaxTests"
+                        type="number"
+                        value={formData.trialMaxTests}
+                        onChange={(e) => setFormData({ ...formData, trialMaxTests: e.target.value })}
+                        placeholder="1"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="trialMaxParticipants">Max Participants *</Label>
+                      <Input
+                        id="trialMaxParticipants"
+                        type="number"
+                        value={formData.trialMaxParticipants}
+                        onChange={(e) => setFormData({ ...formData, trialMaxParticipants: e.target.value })}
+                        placeholder="10"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="trialAnalyticsEnabled">Analytics Enabled</Label>
+                    <Switch
+                      id="trialAnalyticsEnabled"
+                      checked={formData.trialAnalyticsEnabled}
+                      onCheckedChange={(checked) => setFormData({ ...formData, trialAnalyticsEnabled: checked })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="trialRecruitmentEnabled">Recruitment Tests Enabled</Label>
+                    <Switch
+                      id="trialRecruitmentEnabled"
+                      checked={formData.trialRecruitmentEnabled}
+                      onCheckedChange={(checked) => setFormData({ ...formData, trialRecruitmentEnabled: checked })}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="trialRestrictions">Trial Restrictions (optional)</Label>
+                    <Textarea
+                      id="trialRestrictions"
+                      value={formData.trialRestrictions}
+                      onChange={(e) => setFormData({ ...formData, trialRestrictions: e.target.value })}
+                      placeholder="Additional limitations or notes about the trial"
+                      rows={2}
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
@@ -575,6 +756,15 @@ export default function BusinessPlans() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{plan.name}</span>
+                      {plan.isTrial ? (
+                        <Badge variant="default" className="text-xs bg-blue-500">
+                          Trial
+                        </Badge>
+                      ) : (
+                        <Badge variant="default" className="text-xs bg-teal-500">
+                          Paid
+                        </Badge>
+                      )}
                       {plan.popular && (
                         <Badge variant="secondary" className="text-xs">
                           Popular
@@ -584,8 +774,14 @@ export default function BusinessPlans() {
                     <p className="text-sm text-muted-foreground">{plan.description}</p>
                   </TableCell>
                   <TableCell className="font-semibold">
-                    ${plan.price}
-                    <span className="text-muted-foreground font-normal">/{plan.interval}</span>
+                    {plan.isTrial ? (
+                      <span className="text-primary">Free</span>
+                    ) : (
+                      <>
+                        ${plan.price}
+                        <span className="text-muted-foreground font-normal">/{plan.interval}</span>
+                      </>
+                    )}
                   </TableCell>
                   <TableCell className="capitalize">{plan.interval}ly</TableCell>
                   <TableCell>
