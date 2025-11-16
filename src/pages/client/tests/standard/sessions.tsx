@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getSessions, getArchivedSessions, type Session } from "@/services/api/sessionService";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,18 +18,23 @@ export default function StandardSessionManagement() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [archivedSessions, setArchivedSessions] = useState<Session[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data
-  const sessions = [
-    { id: 1, name: "Java Q1 2025", linkedTest: "Java Fundamentals", date: "2025-02-15 10:00", participants: 45, status: "Scheduled" },
-    { id: 2, name: "React Training", linkedTest: "React Advanced Concepts", date: "2025-01-20 14:00", participants: 30, status: "Live" },
-    { id: 3, name: "Database Exam", linkedTest: "Database Management", date: "2025-01-18 09:00", participants: 25, status: "Completed" },
-  ];
-
-  const archivedSessions = [
-    { id: 4, name: "Previous Java Test", linkedTest: "Java Fundamentals", date: "2024-12-10 10:00", participants: 50, avgScore: 78, passRate: 82 },
-    { id: 5, name: "Q4 React Exam", linkedTest: "React Advanced Concepts", date: "2024-11-25 14:00", participants: 35, avgScore: 85, passRate: 91 },
-  ];
+  useEffect(() => {
+    const fetchSessions = async () => {
+      setLoading(true);
+      const [activeSessions, archived] = await Promise.all([
+        getSessions("standard"),
+        getArchivedSessions()
+      ]);
+      setSessions(activeSessions);
+      setArchivedSessions(archived);
+      setLoading(false);
+    };
+    fetchSessions();
+  }, []);
 
   const handleCreateSession = () => {
     navigate("/client/tests/session-builder?type=standard");
@@ -129,7 +136,18 @@ export default function StandardSessionManagement() {
               </Card>
 
               {/* Sessions Table */}
-              <Card>
+              <Card className="p-6">
+                {loading ? (
+                  <div className="space-y-3">
+                    {[...Array(3)].map((_, i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : filteredSessions.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No sessions found
+                  </div>
+                ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -199,12 +217,13 @@ export default function StandardSessionManagement() {
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </TableCell>
-                        </TableRow>
-                      ))
-                    )}
+                      </TableRow>
+                  ))
+                  )}
                   </TableBody>
                 </Table>
-              </Card>
+                )}
+            </Card>
             </TabsContent>
 
             {/* Archive Tab */}
@@ -215,7 +234,18 @@ export default function StandardSessionManagement() {
                 </p>
               </Card>
 
-              <Card>
+              <Card className="p-6">
+                {loading ? (
+                  <div className="space-y-3">
+                    {[...Array(2)].map((_, i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : archivedSessions.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No archived sessions found
+                  </div>
+                ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -265,10 +295,11 @@ export default function StandardSessionManagement() {
                           </DropdownMenu>
                         </TableCell>
                       </TableRow>
-                    ))}
+                  ))}
                   </TableBody>
                 </Table>
-              </Card>
+                )}
+            </Card>
             </TabsContent>
           </Tabs>
     </main>

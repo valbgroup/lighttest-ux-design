@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getTests, type Test } from "@/services/api/testService";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,13 +18,18 @@ export default function RecruitmentTestManagement() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showArchived, setShowArchived] = useState(false);
+  const [tests, setTests] = useState<Test[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data
-  const tests = [
-    { id: 1, title: "Senior Developer Assessment", status: "Active", createdBy: "HR Team", lastUpdated: "2025-01-15", questions: 40, antifraud: true, archived: false },
-    { id: 2, title: "Data Analyst Screening", status: "Active", createdBy: "Recruitment", lastUpdated: "2025-01-14", questions: 35, antifraud: true, archived: false },
-    { id: 3, title: "Marketing Manager Test", status: "Draft", createdBy: "HR Team", lastUpdated: "2025-01-13", questions: 25, antifraud: false, archived: false },
-  ];
+  useEffect(() => {
+    const fetchTests = async () => {
+      setLoading(true);
+      const data = await getTests("recruitment");
+      setTests(data);
+      setLoading(false);
+    };
+    fetchTests();
+  }, []);
 
   const handleCreateTest = () => {
     navigate("/client/tests/builder?type=recruitment");
@@ -127,7 +134,18 @@ export default function RecruitmentTestManagement() {
           </Card>
 
           {/* Tests Table */}
-          <Card>
+          <Card className="p-6">
+            {loading ? (
+              <div className="space-y-3">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-16 w-full" />
+                ))}
+              </div>
+            ) : filteredTests.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                No tests found
+              </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -204,12 +222,13 @@ export default function RecruitmentTestManagement() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
-                    </TableRow>
-                  ))
+                  </TableRow>
+                ))
                 )}
               </TableBody>
             </Table>
-          </Card>
+            )}
+        </Card>
     </main>
   );
 }
