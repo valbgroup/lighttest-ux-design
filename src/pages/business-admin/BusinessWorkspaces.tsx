@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getWorkspaces, type Workspace } from "@/services/api/workspaceService";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -29,14 +31,18 @@ import {
 export default function BusinessWorkspaces() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const workspaces = [
-    { id: 1, name: "Acme Corp", profile: "Professional", admin: "john@acme.com", plan: "Professional", status: "active", created: "2024-01-15", users: 45 },
-    { id: 2, name: "Tech Solutions", profile: "Professional", admin: "mary@techsol.com", plan: "Enterprise", status: "active", created: "2024-01-20", users: 120 },
-    { id: 3, name: "Edu Academy", profile: "Education", admin: "admin@eduacademy.com", plan: "Professional", status: "active", created: "2024-02-01", users: 78 },
-    { id: 4, name: "Innovation Labs", profile: "Professional", admin: "contact@innovlab.io", plan: "Starter", status: "trial", created: "2024-02-15", users: 12 },
-    { id: 5, name: "Global Training", profile: "Education", admin: "info@globaltraining.edu", plan: "Enterprise", status: "active", created: "2024-02-20", users: 250 }
-  ];
+  useEffect(() => {
+    const fetchWorkspaces = async () => {
+      setLoading(true);
+      const data = await getWorkspaces();
+      setWorkspaces(data);
+      setLoading(false);
+    };
+    fetchWorkspaces();
+  }, []);
 
   const filteredWorkspaces = workspaces.filter(ws => {
     const matchesSearch = ws.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -84,6 +90,17 @@ export default function BusinessWorkspaces() {
           </div>
         </CardHeader>
         <CardContent>
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <Skeleton key={i} className="h-12 w-full" />
+              ))}
+            </div>
+          ) : filteredWorkspaces.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              No workspaces found
+            </div>
+          ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -138,6 +155,7 @@ export default function BusinessWorkspaces() {
               ))}
             </TableBody>
           </Table>
+          )}
         </CardContent>
       </Card>
     </div>

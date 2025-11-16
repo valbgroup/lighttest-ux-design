@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getTests, type Test } from "@/services/api/testService";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,14 +18,18 @@ export default function StandardTestManagement() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showArchived, setShowArchived] = useState(false);
+  const [tests, setTests] = useState<Test[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data
-  const tests = [
-    { id: 1, title: "Java Fundamentals", status: "Active", createdBy: "John Doe", lastUpdated: "2025-01-15", questions: 25, archived: false },
-    { id: 2, title: "React Advanced Concepts", status: "Active", createdBy: "Jane Smith", lastUpdated: "2025-01-14", questions: 30, archived: false },
-    { id: 3, title: "Database Management", status: "Draft", createdBy: "Mike Johnson", lastUpdated: "2025-01-13", questions: 20, archived: false },
-    { id: 4, title: "Network Security", status: "Inactive", createdBy: "Sarah Wilson", lastUpdated: "2025-01-10", questions: 35, archived: false },
-  ];
+  useEffect(() => {
+    const fetchTests = async () => {
+      setLoading(true);
+      const data = await getTests("standard");
+      setTests(data);
+      setLoading(false);
+    };
+    fetchTests();
+  }, []);
 
   const handleCreateTest = () => {
     navigate("/client/tests/builder?type=standard");
@@ -128,7 +134,18 @@ export default function StandardTestManagement() {
           </Card>
 
           {/* Tests Table */}
-          <Card>
+          <Card className="p-6">
+            {loading ? (
+              <div className="space-y-3">
+                {[...Array(4)].map((_, i) => (
+                  <Skeleton key={i} className="h-16 w-full" />
+                ))}
+              </div>
+            ) : filteredTests.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                No tests found
+              </div>
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -194,12 +211,13 @@ export default function StandardTestManagement() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
-                    </TableRow>
-                  ))
+                  </TableRow>
+                ))
                 )}
               </TableBody>
             </Table>
-          </Card>
+            )}
+        </Card>
       </div>
   );
 }
