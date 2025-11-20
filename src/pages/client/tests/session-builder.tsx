@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
+import { createSession } from "@/services/api/sessionService";
 import { 
   ChevronLeft, Search, GripVertical, Trash2, Plus, Clock, 
   Users, Calendar, Lock, Shield, Mail, Bell, Save, Send,
@@ -46,7 +47,7 @@ const SessionBuilder = () => {
   const [endTime, setEndTime] = useState("");
   const [permanentSession, setPermanentSession] = useState(false);
   const [timezone, setTimezone] = useState("UTC+1");
-  const [mode, setMode] = useState("Public");
+  const [mode, setMode] = useState("public");
   const [maxParticipants, setMaxParticipants] = useState("");
   const [selectedRegistered, setSelectedRegistered] = useState<string[]>([]);
   
@@ -121,12 +122,130 @@ const SessionBuilder = () => {
 
   const totalDuration = selectedTests.reduce((sum, test) => sum + test.duration, 0);
 
-  const handlePublish = () => {
+  const handleSaveDraft = async () => {
+    if (!sessionName.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Please enter a session name",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (selectedTests.length === 0) {
+      toast({
+        title: "Validation Error",
+        description: "Please select at least one test for the session",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Prepare session data with draft status
+      const sessionData = {
+        name: sessionName,
+        description: sessionDescription,
+        type: isRecruitmentSession ? "recruitment" : "standard",
+        status: "draft", // This will be normalized to valid DB status
+        startDate: startDate && startTime ? `${startDate}T${startTime}` : null,
+        endDate: permanentSession || !endDate || !endTime ? null : `${endDate}T${endTime}`,
+        permanentSession,
+        timezone,
+        maxParticipants: maxParticipants ? parseInt(maxParticipants) : 1,
+        mode,
+        selectedRegisteredUsers: mode === "private" ? selectedRegistered : [],
+        // Test configuration
+        tests: selectedTests.map(test => ({
+          id: test.id,
+          weight: test.weight
+        })),
+        totalDuration,
+        totalQuestions: selectedTests.reduce((sum, t) => sum + t.questions, 0),
+        // Guest fields configuration
+        guestFields: {
+          firstName: guestFirstName,
+          lastName: guestLastName,
+          email: guestEmail,
+          gender: guestGender,
+          dateOfBirth: guestDOB,
+          address: guestAddress,
+          freeText: guestFreeText
+        },
+        // Result and feedback settings
+        resultSettings: {
+          generateCertificate: !isRecruitmentSession && generateCertificate,
+          certificateTemplate: !isRecruitmentSession && generateCertificate ? certificateTemplate : null,
+          showScoreImmediately,
+          showCorrectAnswers,
+          showDetailedStatistics,
+          randomizeQuestions,
+          randomizeChoices
+        },
+        // Anti-fraud settings for recruitment sessions
+        antifraudSettings: isRecruitmentSession ? {
+          lockIP,
+          lockDevice,
+          maxSessionsPerUser: parseInt(maxSessionsPerUser),
+          proctoring
+        } : {},
+        // Notification settings
+        notifications: {
+          invitationEmail,
+          reminderEmail,
+          resultEmail,
+          supervisorAlerts
+        }
+      };
+
+      console.log('Saving session draft with data:', sessionData);
+      const createdSession = await createSession(sessionData);
+      
+      if (createdSession) {
+        toast({
+          title: "Session draft saved successfully",
+          description: `"${sessionName}" has been saved as a draft`,
+        });
+        
+        // Navigate back to appropriate session management page
+        if (isRecruitmentSession) {
+          navigate("/client/tests/recruitment/sessions");
+        } else {
+          navigate("/client/tests/standard/sessions");
+        }
+      } else {
+        toast({
+          title: "Error saving session draft",
+          description: "Failed to save session draft to database",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error saving session draft:', error);
+      toast({
+        title: "Error saving session draft",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handlePublish = async () => {
     // Validate maximum participants
     if (!maxParticipants || parseInt(maxParticipants) <= 0) {
       toast({
         title: "Validation Error",
         description: "Maximum participants must be greater than 0",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate selected tests
+    if (selectedTests.length === 0) {
+      toast({
+        title: "Validation Error",
+        description: "Please select at least one test for the session",
         variant: "destructive",
       });
       return;
@@ -157,7 +276,7 @@ const SessionBuilder = () => {
     }
 
     // Validate Private mode has registered users selected
-    if (mode === "Private" && selectedRegistered.length === 0) {
+    if (mode === "private" && selectedRegistered.length === 0) {
       toast({
         title: "Validation Error",
         description: "Please select at least one registered user for private sessions",
@@ -167,7 +286,7 @@ const SessionBuilder = () => {
     }
 
     // Validate selected users don't exceed maximum
-    if (mode === "Private" && selectedRegistered.length > parseInt(maxParticipants)) {
+    if (mode === "private" && selectedRegistered.length > parseInt(maxParticipants)) {
       toast({
         title: "Validation Error",
         description: `Selected users (${selectedRegistered.length}) exceed maximum participants (${maxParticipants})`,
@@ -176,20 +295,96 @@ const SessionBuilder = () => {
       return;
     }
 
-    const message = permanentSession 
-      ? "Permanent session active — no expiration date." 
-      : `"${sessionName}" has been scheduled`;
+    try {
+      // Prepare session data
+      const sessionData = {
+        name: sessionName,
+        description: sessionDescription,
+        type: isRecruitmentSession ? "recruitment" : "standard",
+        status: "active", // This will be normalized to valid DB status
+        startDate: `${startDate}T${startTime}`,
+        endDate: permanentSession ? null : `${endDate}T${endTime}`,
+        permanentSession,
+        timezone,
+        maxParticipants: parseInt(maxParticipants),
+        mode,
+        selectedRegisteredUsers: mode === "private" ? selectedRegistered : [],
+        // Test configuration
+        tests: selectedTests.map(test => ({
+          id: test.id,
+          weight: test.weight
+        })),
+        totalDuration,
+        totalQuestions: selectedTests.reduce((sum, t) => sum + t.questions, 0),
+        // Guest fields configuration
+        guestFields: {
+          firstName: guestFirstName,
+          lastName: guestLastName,
+          email: guestEmail,
+          gender: guestGender,
+          dateOfBirth: guestDOB,
+          address: guestAddress,
+          freeText: guestFreeText
+        },
+        // Result and feedback settings
+        resultSettings: {
+          generateCertificate: !isRecruitmentSession && generateCertificate,
+          certificateTemplate: !isRecruitmentSession && generateCertificate ? certificateTemplate : null,
+          showScoreImmediately,
+          showCorrectAnswers,
+          showDetailedStatistics,
+          randomizeQuestions,
+          randomizeChoices
+        },
+        // Anti-fraud settings for recruitment sessions
+        antifraudSettings: isRecruitmentSession ? {
+          lockIP,
+          lockDevice,
+          maxSessionsPerUser: parseInt(maxSessionsPerUser),
+          proctoring
+        } : {},
+        // Notification settings
+        notifications: {
+          invitationEmail,
+          reminderEmail,
+          resultEmail,
+          supervisorAlerts
+        }
+      };
 
-    toast({
-      title: "Session created successfully",
-      description: message,
-    });
-    
-    // Navigate back to appropriate session management page
-    if (isRecruitmentSession) {
-      navigate("/client/tests/recruitment/sessions");
-    } else {
-      navigate("/client/tests/standard/sessions");
+      console.log('Creating session with data:', sessionData);
+      const createdSession = await createSession(sessionData);
+      
+      if (createdSession) {
+        const message = permanentSession 
+          ? "Permanent session active — no expiration date." 
+          : `"${sessionName}" has been scheduled`;
+
+        toast({
+          title: "Session created successfully",
+          description: message,
+        });
+        
+        // Navigate back to appropriate session management page
+        if (isRecruitmentSession) {
+          navigate("/client/tests/recruitment/sessions");
+        } else {
+          navigate("/client/tests/standard/sessions");
+        }
+      } else {
+        toast({
+          title: "Error creating session",
+          description: "Failed to save session to database",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error creating session:', error);
+      toast({
+        title: "Error creating session",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive"
+      });
     }
   };
 
@@ -473,15 +668,15 @@ const SessionBuilder = () => {
                       <Label>Session Mode</Label>
                       <div className="flex gap-4">
                         <Button
-                          variant={mode === "Public" ? "default" : "outline"}
-                          onClick={() => setMode("Public")}
+                          variant={mode === "public" ? "default" : "outline"}
+                          onClick={() => setMode("public")}
                           className="flex-1"
                         >
                           Public
                         </Button>
                         <Button
-                          variant={mode === "Private" ? "default" : "outline"}
-                          onClick={() => setMode("Private")}
+                          variant={mode === "private" ? "default" : "outline"}
+                          onClick={() => setMode("private")}
                           className="flex-1"
                         >
                           Private
@@ -489,7 +684,7 @@ const SessionBuilder = () => {
                       </div>
                     </div>
 
-                    {mode === "Private" ? (
+                    {mode === "private" ? (
                       <div className="space-y-2">
                         <Label>Select Registered Users</Label>
                         <p className="text-sm text-muted-foreground mb-2">
@@ -875,14 +1070,14 @@ const SessionBuilder = () => {
                       </div>
                       <div>
                         <span className="text-muted-foreground">Mode:</span>
-                        <span className="ml-2 font-semibold">{mode}</span>
+                        <span className="ml-2 font-semibold">{mode.charAt(0).toUpperCase() + mode.slice(1)}</span>
                       </div>
                     </div>
 
                     <Separator />
 
                     <div className="flex gap-3">
-                      <Button variant="outline" className="flex-1">
+                      <Button variant="outline" className="flex-1" onClick={handleSaveDraft}>
                         <Save className="mr-2 h-4 w-4" />
                         Save Draft
                       </Button>

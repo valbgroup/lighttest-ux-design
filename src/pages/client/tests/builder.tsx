@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,16 +21,8 @@ import {
   Plus, FileUp, Copy, CheckCircle, AlertCircle, Save, Send, X
 } from "lucide-react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-
-interface Question {
-  id: number;
-  text: string;
-  domain: string;
-  difficulty: string;
-  language: string;
-  choices: string[];
-  correctAnswer: number;
-}
+import { getQuestions, createQuestion, Question } from "@/services/api/questionService";
+import { createTest } from "@/services/api/testService";
 
 const TestBuilder = () => {
   const navigate = useNavigate();
@@ -41,6 +33,9 @@ const TestBuilder = () => {
   
   const [currentStep, setCurrentStep] = useState(1);
   const [previewQuestion, setPreviewQuestion] = useState<Question | null>(null);
+  const [availableQuestions, setAvailableQuestions] = useState<Question[]>([]);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [creatingQuestion, setCreatingQuestion] = useState(false);
 
   // Step 1 - Basic Info
   const [testName, setTestName] = useState("");
@@ -71,13 +66,60 @@ const TestBuilder = () => {
   const [retakeLimit, setRetakeLimit] = useState(false);
   const [retakeLimitCount, setRetakeLimitCount] = useState(3);
 
-  const availableQuestions: Question[] = [
-    { id: 1, text: "What is a closure in JavaScript?", domain: "JavaScript", difficulty: "Medium", language: "EN", choices: ["A function", "A variable", "A way to preserve scope", "An object"], correctAnswer: 2 },
-    { id: 2, text: "Explain React hooks", domain: "React", difficulty: "Hard", language: "EN", choices: ["Class methods", "Functional features", "State management", "Props system"], correctAnswer: 1 },
-    { id: 3, text: "What is TypeScript?", domain: "TypeScript", difficulty: "Easy", language: "EN", choices: ["A JavaScript library", "A superset of JavaScript", "A framework", "A database"], correctAnswer: 1 },
-    { id: 4, text: "How does async/await work?", domain: "JavaScript", difficulty: "Medium", language: "EN", choices: ["Synchronous code", "Promise wrapper", "Callback function", "Event loop"], correctAnswer: 1 },
-    { id: 5, text: "What is JSX?", domain: "React", difficulty: "Easy", language: "EN", choices: ["JavaScript XML", "JSON extension", "Java Syntax", "JavaScript Express"], correctAnswer: 0 },
-  ];
+  // Load available questions on component mount and when filters/search change
+  useEffect(() => {
+    loadAvailableQuestions();
+  }, [filters, searchQuery]);
+
+  const loadAvailableQuestions = async () => {
+    setLoadingQuestions(true);
+    try {
+      const questions = await getQuestions({
+        search: searchQuery
+      });
+      setAvailableQuestions(questions);
+    } catch (error) {
+      console.error('Error loading questions:', error);
+      toast({
+        title: "Error loading questions",
+        description: "Failed to load available questions",
+        variant: "destructive",
+      });
+    } finally {
+      setLoadingQuestions(false);
+    }
+  };
+
+  const handleCreateQuestion = async () => {
+    if (creatingQuestion) return;
+    setCreatingQuestion(true);
+    try {
+      const backendQuestionData = {
+        text: "Sample question",
+        explanation: "",
+        languageCode: "en",
+        status: "active",
+        choices: [
+          { id: "A", text: "Option A" },
+          { id: "B", text: "Option B" },
+          { id: "C", text: "Option C" },
+          { id: "D", text: "Option D" },
+        ],
+        correctAnswer: "A",
+      };
+      const created = await createQuestion(backendQuestionData);
+      if (created) {
+        toast({ title: "Question created", description: "A new question was added." });
+        await loadAvailableQuestions();
+      } else {
+        toast({ title: "Error creating question", description: "Failed to save question.", variant: "destructive" });
+      }
+    } catch (e) {
+      toast({ title: "Error creating question", description: "Unexpected error occurred.", variant: "destructive" });
+    } finally {
+      setCreatingQuestion(false);
+    }
+  };
 
   const steps = [
     { number: 1, title: "Basic Info", description: "Test details" },
@@ -132,19 +174,130 @@ const TestBuilder = () => {
     setSelectedQuestions(selectedQuestions.filter(q => q.id !== id));
   };
 
-  const handlePublish = () => {
-    toast({
-      title: "Test published successfully",
-      description: `"${testName}" is now available for sessions`,
-    });
-    navigate("/client/tests/standard");
+  const handlePublish = async () => {
+    if (!testName.trim()) {
+      toast({
+        title: "Validation error",
+        description: "Please enter a test name",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (selectedQuestions.length === 0) {
+      toast({
+        title: "Validation error",
+        description: "Please select at least one question",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Prepare test data
+      const testData = {
+        title: testName,
+        description: description,
+        category: isRecruitmentTest ? "recruitment" : "standard",
+        status: "published", // This will be normalized to valid DB status
+        duration: duration,
+        passingScore: passingScore[0],
+        belowPassingMessage: belowPassingMessage,
+        abovePassingMessage: abovePassingMessage,
+        // Map question IDs for backend processing
+        questionIds: selectedQuestions.map(q => q.id),
+        // Anti-fraud settings for recruitment tests
+        antifraudSettings: isRecruitmentTest ? {
+          lockIP,
+          lockDevice,
+          maxSessionsPerUser,
+          retakeLimit,
+          retakeLimitCount
+        } : {}
+      };
+
+      console.log('Creating test with data:', testData);
+      const createdTest = await createTest(testData);
+      
+      if (createdTest) {
+        toast({
+          title: "Test published successfully",
+          description: `"${testName}" is now available for sessions`,
+        });
+        navigate("/client/tests/standard");
+      } else {
+        toast({
+          title: "Error publishing test",
+          description: "Failed to save test to database",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error publishing test:', error);
+      toast({
+        title: "Error publishing test",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive"
+      });
+    }
   };
 
-  const handleSaveParameters = () => {
-    toast({
-      title: "Test parameters updated successfully",
-      description: "All settings have been saved",
-    });
+  const handleSaveParameters = async () => {
+    if (!testName.trim()) {
+      toast({
+        title: "Validation error",
+        description: "Please enter a test name",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Prepare test data with draft status
+      const testData = {
+        title: testName,
+        description: description,
+        category: isRecruitmentTest ? "recruitment" : "standard",
+        status: "draft", // Save as draft
+        duration: duration,
+        passingScore: passingScore[0],
+        belowPassingMessage: belowPassingMessage,
+        abovePassingMessage: abovePassingMessage,
+        // Map question IDs for backend processing
+        questionIds: selectedQuestions.map(q => q.id),
+        // Anti-fraud settings for recruitment tests
+        antifraudSettings: isRecruitmentTest ? {
+          lockIP,
+          lockDevice,
+          maxSessionsPerUser,
+          retakeLimit,
+          retakeLimitCount
+        } : {}
+      };
+
+      console.log('Saving test as draft with data:', testData);
+      const createdTest = await createTest(testData);
+      
+      if (createdTest) {
+        toast({
+          title: "Test saved as draft",
+          description: `"${testName}" has been saved successfully`,
+        });
+      } else {
+        toast({
+          title: "Error saving test",
+          description: "Failed to save test to database",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error saving test:', error);
+      toast({
+        title: "Error saving test",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive"
+      });
+    }
   };
 
   const getDifficultyColor = (difficulty: string) => {
@@ -459,16 +612,23 @@ const TestBuilder = () => {
                       )}
 
                       <div className="border rounded-lg p-4 space-y-3 max-h-[500px] overflow-y-auto">
-                        {filteredQuestions.length === 0 ? (
+                        {loadingQuestions ? (
+                          <div className="text-center py-8 text-muted-foreground">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-3"></div>
+                            <p>Loading questions...</p>
+                          </div>
+                        ) : filteredQuestions.length === 0 ? (
                           <div className="text-center py-8 text-muted-foreground">
                             <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                            <p>No questions match your filters</p>
+                            <p>No questions available</p>
                             <Button 
-                              variant="link" 
-                              onClick={clearAllFilters}
+                              variant="outline" 
+                              onClick={handleCreateQuestion}
+                              disabled={creatingQuestion}
                               className="mt-2"
                             >
-                              Clear filters
+                              <Plus className="h-4 w-4 mr-2" />
+                              Create First Question
                             </Button>
                           </div>
                         ) : (
@@ -479,11 +639,17 @@ const TestBuilder = () => {
                                   <div className="flex-1 space-y-2">
                                     <p className="font-medium text-sm">{question.text}</p>
                                     <div className="flex gap-2 flex-wrap">
-                                      <Badge variant="outline" className="text-xs">{question.domain}</Badge>
-                                      <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
-                                        {question.difficulty}
-                                      </Badge>
-                                      <Badge variant="secondary" className="text-xs">{question.language}</Badge>
+                                      {question.domain && (
+                                        <Badge variant="outline" className="text-xs">{question.domain}</Badge>
+                                      )}
+                                      {question.difficulty && (
+                                        <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
+                                          {question.difficulty}
+                                        </Badge>
+                                      )}
+                                      {question.languageCode && (
+                                        <Badge variant="secondary" className="text-xs">{question.languageCode}</Badge>
+                                      )}
                                     </div>
                                   </div>
                                   <div className="flex gap-1">
@@ -542,10 +708,14 @@ const TestBuilder = () => {
                                   <div className="flex-1">
                                     <p className="font-medium text-sm">{question.text}</p>
                                     <div className="flex gap-2 mt-2">
-                                      <Badge variant="outline" className="text-xs">{question.domain}</Badge>
-                                      <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
-                                        {question.difficulty}
-                                      </Badge>
+                                      {question.domain && (
+                                        <Badge variant="outline" className="text-xs">{question.domain}</Badge>
+                                      )}
+                                      {question.difficulty && (
+                                        <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
+                                          {question.difficulty}
+                                        </Badge>
+                                      )}
                                     </div>
                                   </div>
                                   <div className="flex gap-1">
@@ -597,11 +767,17 @@ const TestBuilder = () => {
                               <div className="flex-1">
                                 <p className="font-medium">{question.text}</p>
                                 <div className="flex gap-2 mt-2">
-                                  <Badge variant="outline" className="text-xs">{question.domain}</Badge>
-                                  <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
-                                    {question.difficulty}
-                                  </Badge>
-                                  <Badge variant="secondary" className="text-xs">{question.language}</Badge>
+                                  {question.domain && (
+                                    <Badge variant="outline" className="text-xs">{question.domain}</Badge>
+                                  )}
+                                  {question.difficulty && (
+                                    <Badge className={`text-xs ${getDifficultyColor(question.difficulty)}`}>
+                                      {question.difficulty}
+                                    </Badge>
+                                  )}
+                                  {question.languageCode && (
+                                    <Badge variant="secondary" className="text-xs">{question.languageCode}</Badge>
+                                  )}
                                 </div>
                               </div>
                               <Button
@@ -850,7 +1026,9 @@ const TestBuilder = () => {
                                 {index + 1}
                               </div>
                               <p className="text-sm flex-1">{question.text}</p>
-                              <Badge className={getDifficultyColor(question.difficulty)}>{question.difficulty}</Badge>
+                              {question.difficulty && (
+                                <Badge className={getDifficultyColor(question.difficulty)}>{question.difficulty}</Badge>
+                              )}
                             </div>
                           ))}
                           {selectedQuestions.length > 3 && (

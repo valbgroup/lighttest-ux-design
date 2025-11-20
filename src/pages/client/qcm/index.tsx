@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Separator } from "@/components/ui/separator";
 import { Plus, Search, Edit, Trash2, Copy, Upload, FileText, Clock, TrendingUp, Image as ImageIcon, X, Filter, ChevronDown, ChevronRight, CheckCircle2, Circle, PlayCircle, Globe, Tag, Folder, Award, ShoppingBasket } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { getQuestions, createQuestion, Question } from "@/services/api/questionService";
 
 // Types
 type QuestionStatus = "Draft" | "Verified" | "Activated" | "Published";
@@ -28,8 +29,8 @@ type Basket = {
   lastUpdated: string;
 };
 
-type Question = {
-  id: string;
+// Frontend question form type (matches the form structure)
+type QuestionFormData = {
   title: string;
   statement: string;
   image: string | null;
@@ -134,9 +135,11 @@ const QCM = () => {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isBasketDialogOpen, setIsBasketDialogOpen] = useState(false);
   const [isAdvancedFilterOpen, setIsAdvancedFilterOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [creatingQuestion, setCreatingQuestion] = useState(false);
   
   // Question form state
-  const [questionForm, setQuestionForm] = useState<Partial<Question>>({
+  const [questionForm, setQuestionForm] = useState<Partial<QuestionFormData>>({
     title: "",
     statement: "",
     choiceA: "",
@@ -152,6 +155,9 @@ const QCM = () => {
     status: "Draft",
     basketId: null,
     difficulty: "medium",
+    usedCount: 0,
+    createdDate: new Date().toISOString().split('T')[0],
+    updatedDate: new Date().toISOString().split('T')[0],
   });
   
   const [questionImage, setQuestionImage] = useState<string | null>(null);
@@ -176,36 +182,38 @@ const QCM = () => {
   const [expandedSkillCategories, setExpandedSkillCategories] = useState<Set<string>>(new Set());
   const [expandedSkillTypes, setExpandedSkillTypes] = useState<Set<string>>(new Set());
   
-  // Mock data
+  // Mock data for baskets (until backend baskets are implemented)
   const [baskets, setBaskets] = useState<Basket[]>([
     { id: "b1", title: "Java Fundamentals", description: "Basic Java questions", questionCount: 25, lastUpdated: "2024-03-01" },
     { id: "b2", title: "Advanced Algorithms", description: "Complex algorithm questions", questionCount: 18, lastUpdated: "2024-03-05" },
   ]);
   
-  const [questions, setQuestions] = useState<Question[]>([
-    {
-      id: "QCM-001",
-      title: "What is React?",
-      statement: "Explain the core concept of React",
-      image: null,
-      choiceA: "A library",
-      choiceB: "A framework",
-      choiceC: "A language",
-      choiceD: "A tool",
-      correctChoice: "A",
-      explanation: "React is a JavaScript library for building user interfaces",
-      domains: ["t1", "t2"],
-      skills: ["s1", "s2"],
-      tags: ["react", "javascript", "frontend"],
-      language: "EN",
-      status: "Activated",
-      basketId: "b1",
-      difficulty: "Easy",
-      usedCount: 12,
-      createdDate: "2024-01-15",
-      updatedDate: "2024-03-01",
-    },
-  ]);
+  // Real questions from backend
+  const [questions, setQuestions] = useState<Question[]>([]);
+
+  // Load questions on component mount and when search/filters change
+  useEffect(() => {
+    loadQuestions();
+  }, [searchQuery]);
+
+  const loadQuestions = async () => {
+    setLoading(true);
+    try {
+      const fetchedQuestions = await getQuestions({
+        search: searchQuery
+      });
+      setQuestions(fetchedQuestions);
+    } catch (error) {
+      console.error('Error loading questions:', error);
+      toast({
+        title: "Error loading questions",
+        description: "Failed to load questions from database",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Image upload handlers
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -419,8 +427,23 @@ const QCM = () => {
     });
   };
 
+  // Utility to decode JWT token
+  const decodeToken = (token: string) => {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return null;
+    }
+  };
+
   // CRUD handlers
-  const handleCreateQuestion = () => {
+  const handleCreateQuestion = async () => {
     if (!canTransitionToVerified() && questionForm.status !== "Draft") {
       toast({
         title: "Validation error",
@@ -430,31 +453,98 @@ const QCM = () => {
       return;
     }
 
-    toast({
-      title: "Question created",
-      description: "Your question has been saved successfully.",
-    });
+    // Check if user is authenticated
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to create questions.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Decode and log token contents for debugging
+    const tokenData = decodeToken(token);
+    console.log('Token data:', tokenData);
+    if (!tokenData?.workspaceId && !tokenData?.sub) {
+      console.warn('Token missing workspaceId or sub (user ID)');
+    }
+
+    setCreatingQuestion(true);
     
-    // Reset form
-    setQuestionForm({
-      title: "",
-      statement: "",
-      choiceA: "",
-      choiceB: "",
-      choiceC: "",
-      choiceD: "",
-      correctChoice: null,
-      explanation: "",
-      domains: [],
-      skills: [],
-      tags: [],
-      language: "en",
-      status: "Draft",
-      basketId: null,
-      difficulty: "medium",
-    });
-    setQuestionImage(null);
-    setIsCreateDialogOpen(false);
+    try {
+      // Map frontend form data to backend expected format
+      const backendQuestionData = {
+        text: questionForm.statement || questionForm.title || "",
+        explanation: questionForm.explanation || "",
+        domain: null,
+        subdomain: null,
+        skill: null,
+        difficulty: null,
+        languageCode: questionForm.language || "en",
+        status: "active",
+        choices: [
+          { id: "A", text: questionForm.choiceA || "" },
+          { id: "B", text: questionForm.choiceB || "" },
+          { id: "C", text: questionForm.choiceC || "" },
+          { id: "D", text: questionForm.choiceD || "" },
+        ],
+        correctAnswer: questionForm.correctChoice || null,
+      };
+
+      console.log('Sending question data:', backendQuestionData);
+      const createdQuestion = await createQuestion(backendQuestionData);
+      
+      if (createdQuestion) {
+        toast({
+          title: "Question created",
+          description: "Your question has been saved successfully.",
+        });
+        
+        // Refresh questions list
+        await loadQuestions();
+        
+        // Reset form
+        setQuestionForm({
+          title: "",
+          statement: "",
+          choiceA: "",
+          choiceB: "",
+          choiceC: "",
+          choiceD: "",
+          correctChoice: null,
+          explanation: "",
+          domains: [],
+          skills: [],
+          tags: [],
+          language: "en",
+          status: "Draft",
+          basketId: null,
+          difficulty: "medium",
+          usedCount: 0,
+          createdDate: new Date().toISOString().split('T')[0],
+          updatedDate: new Date().toISOString().split('T')[0],
+        });
+        setQuestionImage(null);
+        setIsCreateDialogOpen(false);
+      } else {
+        toast({
+          title: "Error creating question",
+          description: "Failed to save question to database.",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error creating question:', error);
+      toast({
+        title: "Error creating question",
+        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        variant: "destructive"
+      });
+    } finally {
+      setCreatingQuestion(false);
+    }
   };
 
   const handleCreateBasket = () => {
@@ -903,11 +993,18 @@ const QCM = () => {
                     </div>
 
                     <DialogFooter>
-                      <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                      <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)} disabled={creatingQuestion}>
                         Cancel
                       </Button>
-                      <Button onClick={handleCreateQuestion}>
-                        Create Question
+                      <Button onClick={handleCreateQuestion} disabled={creatingQuestion}>
+                        {creatingQuestion ? (
+                          <>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                            Creating...
+                          </>
+                        ) : (
+                          'Create Question'
+                        )}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -922,8 +1019,8 @@ const QCM = () => {
                   <CardTitle className="text-sm font-medium text-muted-foreground">Total Questions</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">247</div>
-                  <p className="text-xs text-muted-foreground mt-1">+12 this week</p>
+                  <div className="text-2xl font-bold">{questions.length}</div>
+                  <p className="text-xs text-muted-foreground mt-1">{loading ? 'Loading...' : 'From database'}</p>
                 </CardContent>
               </Card>
 
@@ -932,7 +1029,7 @@ const QCM = () => {
                   <CardTitle className="text-sm font-medium text-muted-foreground">Draft</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">58</div>
+                  <div className="text-2xl font-bold">{questions.filter(q => q.status === 'draft').length}</div>
                   <p className="text-xs text-muted-foreground mt-1">Pending review</p>
                 </CardContent>
               </Card>
@@ -942,7 +1039,7 @@ const QCM = () => {
                   <CardTitle className="text-sm font-medium text-muted-foreground">Verified</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">95</div>
+                  <div className="text-2xl font-bold">{questions.filter(q => q.status === 'verified').length}</div>
                   <p className="text-xs text-muted-foreground mt-1">Ready to activate</p>
                 </CardContent>
               </Card>
@@ -952,7 +1049,7 @@ const QCM = () => {
                   <CardTitle className="text-sm font-medium text-muted-foreground">Activated</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">72</div>
+                  <div className="text-2xl font-bold">{questions.filter(q => q.status === 'active').length}</div>
                   <p className="text-xs text-muted-foreground mt-1">Available for tests</p>
                 </CardContent>
               </Card>
@@ -962,7 +1059,7 @@ const QCM = () => {
                   <CardTitle className="text-sm font-medium text-muted-foreground">Published</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">22</div>
+                  <div className="text-2xl font-bold">{questions.filter(q => q.status === 'published').length}</div>
                   <p className="text-xs text-muted-foreground mt-1">In active tests</p>
                 </CardContent>
               </Card>
@@ -1184,92 +1281,86 @@ const QCM = () => {
                         <TableRow>
                           <TableHead className="w-12"></TableHead>
                           <TableHead>Question</TableHead>
-                          <TableHead>Tags</TableHead>
-                          <TableHead>Basket</TableHead>
-                          <TableHead>Status</TableHead>
+                          <TableHead>Domain</TableHead>
                           <TableHead>Difficulty</TableHead>
                           <TableHead>Language</TableHead>
-                          <TableHead>Used</TableHead>
-                          <TableHead>Updated</TableHead>
+                          <TableHead>Status</TableHead>
                           <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {questions.map((question) => (
-                          <TableRow key={question.id}>
-                            <TableCell>
-                              {question.image && (
-                                <div className="w-10 h-10 rounded overflow-hidden border">
-                                  <img src={question.image} alt="" className="w-full h-full object-cover" />
-                                </div>
-                              )}
-                            </TableCell>
-                            <TableCell className="font-medium max-w-xs">
-                              <div className="truncate">{question.title}</div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex flex-wrap gap-1 max-w-xs">
-                                {question.tags.slice(0, 2).map((tag, i) => (
-                                  <Badge key={i} variant="outline" className="text-xs">
-                                    {tag}
-                                  </Badge>
-                                ))}
-                                {question.tags.length > 2 && (
-                                  <Badge variant="outline" className="text-xs">
-                                    +{question.tags.length - 2}
-                                  </Badge>
-                                )}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              {question.basketId ? (
-                                <Badge variant="secondary" className="gap-1">
-                                  <ShoppingBasket className="h-3 w-3" />
-                                  {baskets.find(b => b.id === question.basketId)?.title}
-                                </Badge>
-                              ) : (
-                                <span className="text-muted-foreground text-xs">—</span>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant={getStatusColor(question.status)} className="gap-1">
-                                {getStatusIcon(question.status)}
-                                {question.status}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant={
-                                question.difficulty === "Easy" ? "secondary" :
-                                question.difficulty === "Medium" ? "default" : "destructive"
-                              }>
-                                {question.difficulty}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>{question.language}</TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-1">
-                                <TrendingUp className="h-3 w-3 text-muted-foreground" />
-                                {question.usedCount}
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-muted-foreground text-sm">
-                              {question.updatedDate}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex justify-end gap-1">
-                                <Button variant="ghost" size="sm">
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button variant="ghost" size="sm">
-                                  <Copy className="h-4 w-4" />
-                                </Button>
-                                <Button variant="ghost" size="sm">
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
+                        {loading ? (
+                          <TableRow>
+                            <TableCell colSpan={7} className="text-center py-8">
+                              <div className="flex items-center justify-center">
+                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mr-2"></div>
+                                <span>Loading questions...</span>
                               </div>
                             </TableCell>
                           </TableRow>
-                        ))}
+                        ) : questions.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={7} className="text-center py-8">
+                              <div className="text-muted-foreground">
+                                <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                                <p>No questions found</p>
+                                <p className="text-sm">Create your first question to get started</p>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          questions.map((question) => (
+                            <TableRow key={question.id}>
+                              <TableCell>
+                                {questionImage && (
+                                  <div className="w-10 h-10 rounded overflow-hidden border">
+                                    <img src={questionImage} alt="" className="w-full h-full object-cover" />
+                                  </div>
+                                )}
+                              </TableCell>
+                              <TableCell className="font-medium max-w-md">
+                                <div className="truncate">{question.text}</div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="text-xs">
+                                  {question.domain || 'General'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant={
+                                  question.difficulty === "easy" ? "secondary" :
+                                  question.difficulty === "medium" ? "default" : "destructive"
+                                }>
+                                  {question.difficulty || 'Medium'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="secondary" className="text-xs">
+                                  {question.languageCode?.toUpperCase() || 'EN'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant={getStatusColor(question.status || 'draft')} className="gap-1">
+                                  {getStatusIcon(question.status as QuestionStatus || 'Draft')}
+                                  {question.status || 'draft'}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="flex justify-end gap-1">
+                                  <Button variant="ghost" size="sm" disabled>
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button variant="ghost" size="sm" disabled>
+                                    <Copy className="h-4 w-4" />
+                                  </Button>
+                                  <Button variant="ghost" size="sm" disabled>
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
                       </TableBody>
                     </Table>
                   </CardContent>

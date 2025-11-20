@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Navbar } from "@/components/public-site/Navbar";
 import { Footer } from "@/components/public-site/Footer";
+import { authService, LoginRequest } from "@/services/api/authService";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,18 +16,45 @@ export default function Login() {
     email: "",
     password: ""
   });
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    toast({
-      title: "Welcome back!",
-      description: "Logging you in...",
-    });
+    setIsLoading(true);
 
-    setTimeout(() => {
-      navigate("/dashboard");
-    }, 1000);
+    try {
+      const loginData: LoginRequest = {
+        email: formData.email,
+        password: formData.password,
+      };
+
+      const response = await authService.login(loginData);
+      
+      // Store authentication data
+      authService.setAccessToken(response.data.accessToken);
+      authService.setCurrentUser(response.data.user);
+      if (response.data.workspace) {
+        authService.setCurrentWorkspace(response.data.workspace);
+      }
+
+      toast({
+        title: "Welcome back!",
+        description: "Logging you in...",
+      });
+
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1000);
+    } catch (error: any) {
+      toast({
+        title: "Login Failed",
+        description: error.message || "Invalid email or password. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -73,8 +101,8 @@ export default function Login() {
                     />
                   </div>
 
-                  <Button type="submit" className="w-full" size="lg">
-                    Log In
+                  <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+                    {isLoading ? "Logging In..." : "Log In"}
                   </Button>
 
                   <p className="text-center text-sm text-muted-foreground">

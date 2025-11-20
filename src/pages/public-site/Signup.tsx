@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Navbar } from "@/components/public-site/Navbar";
 import { Footer } from "@/components/public-site/Footer";
 import { PlanSummaryCard } from "@/components/PlanSummaryCard";
+import { authService, RegisterRequest } from "@/services/api/authService";
 
 // This should match the plans from BusinessPlans and LandingPage
 const allPlans = [
@@ -92,12 +93,13 @@ export default function Signup() {
   
   const [formData, setFormData] = useState({
     organizationName: "",
-    profile: selectedPlan?.category || "",
+    profile: selectedPlan?.category || "" as 'Education' | 'Professional',
     fullName: "",
     email: "",
     password: "",
     confirmPassword: ""
   });
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (selectedPlan) {
@@ -105,7 +107,7 @@ export default function Signup() {
     }
   }, [selectedPlan]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (formData.password !== formData.confirmPassword) {
@@ -117,16 +119,52 @@ export default function Signup() {
       return;
     }
 
-    toast({
-      title: "Account Created!",
-      description: selectedPlan?.isTrial 
-        ? `Your ${selectedPlan.trialDuration}-day free trial has started. Redirecting...`
-        : "Welcome to LightTest. Redirecting to your dashboard...",
-    });
+    setIsLoading(true);
 
-    setTimeout(() => {
-      navigate("/dashboard");
-    }, 1500);
+    try {
+      // Split full name into first and last name
+      const nameParts = formData.fullName.trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      const registerData: RegisterRequest = {
+        email: formData.email,
+        password: formData.password,
+        firstName,
+        lastName,
+        organizationName: formData.organizationName,
+        organizationProfile: formData.profile,
+        planId: selectedPlan?.id,
+      };
+
+      const response = await authService.register(registerData);
+      
+      // Store authentication data
+      authService.setAccessToken(response.data.accessToken);
+      authService.setCurrentUser(response.data.user);
+      if (response.data.workspace) {
+        authService.setCurrentWorkspace(response.data.workspace);
+      }
+
+      toast({
+        title: "Account Created!",
+        description: selectedPlan?.isTrial 
+          ? `Your ${selectedPlan.trialDuration}-day free trial has started. Redirecting...`
+          : "Welcome to LightTest. Redirecting to your dashboard...",
+      });
+
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1500);
+    } catch (error: any) {
+      toast({
+        title: "Registration Failed",
+        description: error.message || "An error occurred during registration. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -229,8 +267,8 @@ export default function Signup() {
                       />
                     </div>
 
-                    <Button type="submit" className="w-full" size="lg">
-                      {selectedPlan?.isTrial ? "Start Free Trial" : "Create Account"}
+                    <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+                      {isLoading ? "Creating Account..." : (selectedPlan?.isTrial ? "Start Free Trial" : "Create Account")}
                     </Button>
 
                     <p className="text-center text-sm text-muted-foreground">

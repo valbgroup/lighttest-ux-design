@@ -77,10 +77,10 @@ const recentSessions = [
 ];
 
 const quickActions = [
-  { label: "Create QCM", icon: BookOpen, href: "/qcm/create" },
-  { label: "New Test", icon: ClipboardList, href: "/tests/create" },
-  { label: "Schedule Session", icon: Clock, href: "/sessions/schedule" },
-  { label: "View Analytics", icon: BarChart3, href: "/analytics" }
+  { label: "Create QCM", icon: BookOpen, href: "/client/qcm" },
+  { label: "New Test", icon: ClipboardList, href: "/client/tests/builder" },
+  { label: "Schedule Session", icon: Clock, href: "/client/tests/session-builder" },
+  { label: "View Analytics", icon: BarChart3, href: "/client/analytics" }
 ];
 
 export default function Dashboard() {
