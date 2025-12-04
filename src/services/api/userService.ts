@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { apiClient } from "@/services/apiClient";
 
 export interface User {
   id: number;
@@ -11,31 +11,22 @@ export interface User {
 }
 
 export async function getUsers(): Promise<User[]> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: GET /users
-  return [];
+  return apiClient.get<User[]>('/users');
 }
 
 export async function getUserById(id: number): Promise<User | null> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: GET /users/:id
-  return null;
+  return apiClient.get<User>(`/users/${id}`);
 }
 
 export async function createUser(user: Partial<User>): Promise<User | null> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: POST /users
-  return null;
+  return apiClient.post<User>('/users', user);
 }
 
 export async function updateUser(id: number, user: Partial<User>): Promise<User | null> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: PUT /users/:id
-  return null;
+  return apiClient.put<User>(`/users/${id}`, user);
 }
 
 export async function deleteUser(id: number): Promise<boolean> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: DELETE /users/:id
-  return false;
+  await apiClient.delete(`/users/${id}`);
+  return true;
 }

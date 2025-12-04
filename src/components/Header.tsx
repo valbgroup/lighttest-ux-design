@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { useContext } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
@@ -21,7 +22,8 @@ interface HeaderProps {
 
 export const Header = ({ showSearch = true }: HeaderProps) => {
   const navigate = useNavigate();
-  
+  const { signOut } = useAuth();
+
   // Check if we're in a sidebar context
   let hasSidebar = false;
   try {
@@ -36,7 +38,7 @@ export const Header = ({ showSearch = true }: HeaderProps) => {
       <div className="container flex h-16 items-center gap-4 px-6">
         {/* Sidebar Toggle - only show if in sidebar context */}
         {hasSidebar && <SidebarTrigger className="-ml-2" />}
-        
+
         {/* Logo */}
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
@@ -134,7 +136,13 @@ export const Header = ({ showSearch = true }: HeaderProps) => {
                 Security
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate("/client/auth")} className="cursor-pointer text-destructive">
+              <DropdownMenuItem
+                onClick={async () => {
+                  await signOut();
+                  navigate("/");
+                }}
+                className="cursor-pointer text-destructive"
+              >
                 <LogOut className="mr-2 h-4 w-4" />
                 Sign Out
               </DropdownMenuItem>

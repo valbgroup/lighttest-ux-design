@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { apiClient } from "@/services/apiClient";
 
 export interface Test {
   id: number;
@@ -13,37 +13,28 @@ export interface Test {
 }
 
 export async function getTests(category?: "standard" | "recruitment"): Promise<Test[]> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: GET /tests?category={category}
-  return [];
+  const query = category ? `?category=${category}` : '';
+  return apiClient.get<Test[]>(`/tests${query}`);
 }
 
 export async function getTestById(id: number): Promise<Test | null> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: GET /tests/:id
-  return null;
+  return apiClient.get<Test>(`/tests/${id}`);
 }
 
 export async function createTest(test: Partial<Test>): Promise<Test | null> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: POST /tests
-  return null;
+  return apiClient.post<Test>('/tests', test);
 }
 
 export async function updateTest(id: number, test: Partial<Test>): Promise<Test | null> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: PUT /tests/:id
-  return null;
+  return apiClient.put<Test>(`/tests/${id}`, test);
 }
 
 export async function deleteTest(id: number): Promise<boolean> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: DELETE /tests/:id
-  return false;
+  await apiClient.delete(`/tests/${id}`);
+  return true;
 }
 
 export async function archiveTest(id: number): Promise<boolean> {
-  // TODO: Connect to Supabase backend
-  // Expected endpoint: POST /tests/:id/archive
-  return false;
+  await apiClient.post(`/tests/${id}/archive`, {});
+  return true;
 }

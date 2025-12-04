@@ -10,10 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Navbar } from "@/components/public-site/Navbar";
 import { Footer } from "@/components/public-site/Footer";
+import { supabase } from "@/integrations/supabase/client";
+
+import { waitForProfile } from "@/utils/auth-helpers";
 
 export default function RegisterParticipant() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -24,9 +28,9 @@ export default function RegisterParticipant() {
     consent: false
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (formData.password !== formData.confirmPassword) {
       toast({
         title: "Error",
@@ -45,16 +49,46 @@ export default function RegisterParticipant() {
       return;
     }
 
-    // Mock registration
-    toast({
-      title: "Registration Successful!",
-      description: "Please check your email to verify your account.",
-    });
+    setIsLoading(true);
 
-    // Redirect to thank you page
-    setTimeout(() => {
-      navigate("/register-participant/thank-you");
-    }, 1500);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          data: {
+            role: 'participant',
+            full_name: formData.fullName,
+            country: formData.country,
+            language: formData.language,
+            consent: formData.consent,
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.user) {
+        toast({
+          title: "Registration Successful!",
+          description: "Setting up your dashboard...",
+        });
+
+        // Wait for profile creation
+        await waitForProfile(data.user.id);
+
+        navigate("/participant/dashboard");
+      }
+
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to register",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -162,8 +196,8 @@ export default function RegisterParticipant() {
                     </Label>
                   </div>
 
-                  <Button type="submit" className="w-full" size="lg">
-                    Create Account
+                  <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+                    {isLoading ? "Creating Account..." : "Create Account"}
                   </Button>
                 </form>
               </CardContent>
@@ -191,7 +225,7 @@ export function RegisterParticipantThankYou() {
                 <CheckCircle2 className="h-20 w-20 text-primary mx-auto mb-6" />
                 <h1 className="text-3xl font-bold mb-4">Registration Successful!</h1>
                 <p className="text-lg text-muted-foreground mb-8">
-                  Thank you for registering. We've sent a verification email to your address. 
+                  Thank you for registering. We've sent a verification email to your address.
                   Please check your inbox and click the verification link to activate your account.
                 </p>
                 <Button asChild>

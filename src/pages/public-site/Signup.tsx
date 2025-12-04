@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Navbar } from "@/components/public-site/Navbar";
 import { Footer } from "@/components/public-site/Footer";
 import { PlanSummaryCard } from "@/components/PlanSummaryCard";
+import { supabase } from "@/integrations/supabase/client";
+import { waitForProfile } from "@/utils/auth-helpers";
 
 // This should match the plans from BusinessPlans and LandingPage
 const allPlans = [
@@ -87,9 +89,10 @@ export default function Signup() {
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const planId = searchParams.get("planId");
-  
+  const [isLoading, setIsLoading] = useState(false);
+
   const selectedPlan = planId ? allPlans.find(p => p.id === planId) : null;
-  
+
   const [formData, setFormData] = useState({
     organizationName: "",
     profile: selectedPlan?.category || "",
@@ -105,9 +108,10 @@ export default function Signup() {
     }
   }, [selectedPlan]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (formData.password !== formData.confirmPassword) {
       toast({
         title: "Error",
@@ -117,16 +121,92 @@ export default function Signup() {
       return;
     }
 
-    toast({
-      title: "Account Created!",
-      description: selectedPlan?.isTrial 
-        ? `Your ${selectedPlan.trialDuration}-day free trial has started. Redirecting...`
-        : "Welcome to LightTest. Redirecting to your dashboard...",
-    });
+    setIsLoading(true);
 
-    setTimeout(() => {
-      navigate("/dashboard");
-    }, 1500);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          data: {
+            role: 'client',
+            full_name: formData.fullName,
+            organization_name: formData.organizationName,
+            profile: formData.profile,
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.user) {
+        if (!data.session) {
+          toast({
+            title: "Account Created!",
+            description: "Please check your email to confirm your account before logging in.",
+          });
+          navigate("/login");
+          return;
+        }
+
+        toast({
+          title: "Account Created!",
+          description: selectedPlan?.isTrial
+            ? `Your ${selectedPlan.trialDuration}-day free trial has started. Setting up your dashboard...`
+            : "Welcome to LightTest. Setting up your dashboard...",
+        });
+
+        // Wait for profile creation with fallback
+        try {
+          await waitForProfile(data.user.id);
+        } catch (profileError) {
+          console.error("Signup: Profile creation via trigger failed, attempting manual creation", profileError);
+
+          // Fallback: manually create profile if trigger failed
+          try {
+            const { error: profileInsertError } = await supabase
+              .from('profiles')
+              .insert({
+                id: data.user.id,
+                full_name: formData.fullName,
+                role: 'client',
+              });
+
+            if (profileInsertError) throw profileInsertError;
+
+            // Also create organization for client
+            const { error: orgInsertError } = await supabase
+              .from('organizations')
+              .insert({
+                owner_id: data.user.id,
+                name: formData.organizationName,
+                plan_profile: formData.profile,
+              });
+
+            if (orgInsertError) {
+              console.error("Signup: Failed to create organization", orgInsertError);
+              // Don't fail signup if org creation fails, user can add it later
+            }
+
+            console.log("Signup: Profile and organization created manually");
+          } catch (manualError) {
+            console.error("Signup: Manual profile creation also failed", manualError);
+            throw new Error("Failed to set up your account profile. Please contact support.");
+          }
+        }
+
+        navigate("/client/dashboard");
+      }
+
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create account",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -142,11 +222,11 @@ export default function Signup() {
                 <CardHeader className="text-center">
                   <CardTitle className="text-3xl">Create Workspace</CardTitle>
                   <CardDescription>
-                    {selectedPlan?.isTrial 
+                    {selectedPlan?.isTrial
                       ? `Start your ${selectedPlan.trialDuration}-day free trial. No credit card required.`
                       : selectedPlan
-                      ? `You selected the ${selectedPlan.name} plan. Complete your account setup.`
-                      : "Start your 14-day free trial. No credit card required."}
+                        ? `You selected the ${selectedPlan.name} plan. Complete your account setup.`
+                        : "Start your 14-day free trial. No credit card required."}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -159,15 +239,16 @@ export default function Signup() {
                         placeholder="Acme Inc"
                         value={formData.organizationName}
                         onChange={(e) => setFormData({ ...formData, organizationName: e.target.value })}
+                        disabled={isLoading}
                       />
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="profile">Organization Profile *</Label>
-                      <Select 
-                        value={formData.profile} 
+                      <Select
+                        value={formData.profile}
                         onValueChange={(value) => setFormData({ ...formData, profile: value })}
-                        disabled={selectedPlan && !selectedPlan.isTrial}
+                        disabled={(selectedPlan && !selectedPlan.isTrial) || isLoading}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select profile" />
@@ -192,6 +273,7 @@ export default function Signup() {
                         placeholder="John Doe"
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                        disabled={isLoading}
                       />
                     </div>
 
@@ -204,6 +286,7 @@ export default function Signup() {
                         placeholder="john@acme.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        disabled={isLoading}
                       />
                     </div>
 
@@ -215,6 +298,7 @@ export default function Signup() {
                         required
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                        disabled={isLoading}
                       />
                     </div>
 
@@ -226,11 +310,12 @@ export default function Signup() {
                         required
                         value={formData.confirmPassword}
                         onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                        disabled={isLoading}
                       />
                     </div>
 
-                    <Button type="submit" className="w-full" size="lg">
-                      {selectedPlan?.isTrial ? "Start Free Trial" : "Create Account"}
+                    <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+                      {isLoading ? "Creating Account..." : (selectedPlan?.isTrial ? "Start Free Trial" : "Create Account")}
                     </Button>
 
                     <p className="text-center text-sm text-muted-foreground">

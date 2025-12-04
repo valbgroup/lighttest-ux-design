@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  BarChart3, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  BarChart3,
   Settings,
   Database,
   Users,
@@ -70,7 +70,7 @@ export function ClientSidebar() {
               {/* Dashboard */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <NavLink 
+                  <NavLink
                     to="/client/dashboard"
                     className="hover:bg-muted/50"
                     activeClassName="bg-primary/10 text-primary font-medium"
@@ -84,7 +84,7 @@ export function ClientSidebar() {
               {/* Master Data */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <NavLink 
+                  <NavLink
                     to="/client/master-data"
                     className="hover:bg-muted/50"
                     activeClassName="bg-primary/10 text-primary font-medium"
@@ -98,7 +98,7 @@ export function ClientSidebar() {
               {/* QCM Management */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <NavLink 
+                  <NavLink
                     to="/client/qcm"
                     className="hover:bg-muted/50"
                     activeClassName="bg-primary/10 text-primary font-medium"
@@ -137,7 +137,7 @@ export function ClientSidebar() {
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/tests/standard"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -148,7 +148,7 @@ export function ClientSidebar() {
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/tests/standard/sessions"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -159,7 +159,7 @@ export function ClientSidebar() {
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/tests/standard/participants"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -197,7 +197,7 @@ export function ClientSidebar() {
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild>
-                            <NavLink 
+                            <NavLink
                               to="/client/tests/recruitment"
                               activeClassName="bg-primary/10 text-primary font-medium"
                             >
@@ -208,7 +208,7 @@ export function ClientSidebar() {
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild>
-                            <NavLink 
+                            <NavLink
                               to="/client/tests/recruitment/sessions"
                               activeClassName="bg-primary/10 text-primary font-medium"
                             >
@@ -219,7 +219,7 @@ export function ClientSidebar() {
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild>
-                            <NavLink 
+                            <NavLink
                               to="/client/tests/recruitment/participants"
                               activeClassName="bg-primary/10 text-primary font-medium"
                             >
@@ -237,7 +237,7 @@ export function ClientSidebar() {
               {/* Analytics */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <NavLink 
+                  <NavLink
                     to="/client/analytics"
                     className="hover:bg-muted/50"
                     activeClassName="bg-primary/10 text-primary font-medium"
@@ -251,7 +251,7 @@ export function ClientSidebar() {
               {/* Participants Tickets */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <NavLink 
+                  <NavLink
                     to="/client/participants-tickets"
                     className="hover:bg-muted/50"
                     activeClassName="bg-primary/10 text-primary font-medium"
@@ -285,7 +285,7 @@ export function ClientSidebar() {
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/workspace/team"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -296,7 +296,7 @@ export function ClientSidebar() {
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/workspace/participants"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -307,7 +307,7 @@ export function ClientSidebar() {
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/workspace/settings"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -318,7 +318,7 @@ export function ClientSidebar() {
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <NavLink 
+                          <NavLink
                             to="/client/workspace/log"
                             activeClassName="bg-primary/10 text-primary font-medium"
                           >
@@ -342,7 +342,7 @@ export function ClientSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <NavLink 
+                <NavLink
                   to="/client/help"
                   className="hover:bg-muted/50"
                   activeClassName="bg-primary/10 text-primary font-medium"
